@@ -62,7 +62,7 @@ RRPONTSYD,11_Fed유동성,역레포 잔액(ON RRP),Overnight Reverse Repo,D,Bil.
 WTREGEN,11_Fed유동성,재무부 일반계좌(TGA),Treasury General Account,W,Mil.USD,Fed,level,2026-05-20,781293.0,-57291.0,-224675.0,278238.0,재무부 일반계좌(TGA). TGA↑=유동성 흡수(국채 발행). TGA↓=유동성 공급
 TOTRESNS,11_Fed유동성,은행 지급준비금,Total Reserves,M,Bil.USD,Fed,level,2026-03-01,3016.1,59.5,74.4,-392.2,은행 지급준비금. $3T↓ 유동성 긴장 시작. 은행간 금리 변동성 확대
 BOGMBASE,11_Fed유동성,본원통화,Monetary Base,M,Bil.USD,Fed,yoy_pct,2026-03-01,5458.6,1.31,1.58,-5.48,본원통화 YoY. 통화 공급 기초. YoY 음수=긴축 기조. 인플레 장기 추세
-NASDAQQGLDI,12_원자재,금 가격,Gold Price Index (NASDAQ Gold FLOWS103),D,Index,Nasdaq,level,2026-05-21,2899.08,1.12,-87.59,57.26,LBMA PM/AM Fix(2022.01 FRED 폐기) 대체. NASDAQ Gold 지수. 안전자산·실질금리 역상관
+NASDAQQGLDI,12_원자재,금 가격,Gold Price Index (NASDAQ Gold FLOWS103),D,Index,Nasdaq,level,2026-05-22,2886.88,-12.2,-118.12,29.14,LBMA PM/AM Fix(2022.01 FRED 폐기) 대체. NASDAQ Gold 지수. 안전자산·실질금리 역상관
 DCOILWTICO,12_원자재,WTI 원유,WTI Crude Oil,D,USD/Barrel,EIA,level,2026-05-18,112.25,3.26,21.19,47.21,WTI 원유. $60↓ 수요위축 우려. $80↑ 인플레 압력. $100↑ 스태그 리스크
 DHHNGSP,12_원자재,천연가스 현물,Henry Hub Natural Gas,D,$/MMBTU,EIA,level,2026-05-18,3.07,0.18,0.26,-0.15,천연가스. 에너지 보조. 계절성 강함. $4↑ 유틸리티 비용 전가→CPI 영향
 PCOPPUSDM,12_원자재,구리 가격,Copper Price,M,USD/MT,IMF,level,2026-03-01,12528.70954545455,-422.6355,737.7455,2792.8862,구리(Dr.Copper). 글로벌 경기 선행. 중국 수요 프록시. YoY↑=확장 기대
