@@ -25,7 +25,9 @@ PAYEMS,04_노동시장,비농업 고용자수,Nonfarm Payrolls,M,Thousands,BLS,m
 ICSA,04_노동시장,신규 실업수당 청구,Initial Jobless Claims,W,Number,DOL,level,2026-05-16,209000.0,-3000.0,-6000.0,-16000.0,신규 실업청구. 250K↓ 견조. 300K↑ 약화. 4주 이평으로 노이즈 제거 필요
 CCSA,04_노동시장,계속 실업수당 청구,Continued Claims,W,Number,DOL,level,2026-05-09,1782000.0,6000.0,-26000.0,-107000.0,계속 실업청구. 장기 실업 추세. 1.9M↑ 재취업 난항. 2M↑ 고용 심각 위축
 JTSJOL,04_노동시장,JOLTS 구인건수,JOLTS Job Openings,M,Thousands,BLS,level,2026-03-01,6866.0,-56.0,316.0,-86.0,JOLTS 구인. V/U ratio(구인/실업) 1.0↓=노동 수급 균형. 0.8↓=고용 위축
-CIVPART,04_노동시장,경제활동 참가율,Labor Force Participation,M,%,BLS,level,2026-04-01,61.8,-0.1,-0.3,-0.7,"경활률. 구조적 변화(고령화 등) 반영. 상승=노동공급 확대, 하락=잠재성장 제약"
+JTSQUR,04_노동시장,JOLTS 이직률,JOLTS Quits Rate,M,Rate (%),BLS,level,2026-03-01,2.0,0.1,,-0.2,JOLTS 이직률(Rate). JTSJOL(Thousands)과 단위·의미 다름. 2.0%↑ 타이트. JTSJOL과 동일 월간 릴리스
+CIVPART,04_노동시장,경제활동 참가율,Labor Force Participation,M,%,BLS,level,2026-04-01,61.8,-0.1,-0.3,-0.7,전체 경활률(~62%). 구조적 변화(고령화 등) 반영. LNS11300060(25-54세)과 연령대·수준 다름
+LNS11300060,04_노동시장,핵심연령(25-54) 참가율,LFPR 25-54 Years,M,%,BLS,level,2026-04-01,83.8,,-0.2,0.5,25-54세 경활률(~84%). CIVPART(전체)과 혼동 금지. 구조적 노이즈 적은 경기 지표
 CES0500000003,04_노동시장,시간당 평균 임금(민간),Avg Hourly Earnings,M,$/hour,BLS,yoy_pct,2026-04-01,37.41,0.16,0.7,3.57,민간 시간당 임금 YoY. 3~3.5%=생산성 정합. 4%↑ 임금-물가 스파이럴 경계
 CPIAUCSL,05_물가인플레,CPI 소비자물가,CPI All Urban,M,Index,BLS,yoy_pct,2026-04-01,332.407,0.64,1.78,3.95,헤드라인 CPI YoY. 2% 물가목표 대비 3%↑는 목표 초과 구간. 에너지·식품 포함(변동성↑)
 CPILFESL,05_물가인플레,근원 CPI,Core CPI,M,Index,BLS,yoy_pct,2026-04-01,335.423,0.38,0.79,2.99,근원 CPI YoY. 식품·에너지 제외 기조 물가. Fed 2차 참조. 3%↑ 경계
@@ -55,12 +57,16 @@ DEXKOUS,10_환율달러,원/달러 환율,USD/KRW,D,KRW/USD,Fed,level,2026-05-22
 DTWEXBGS,10_환율달러,무역가중 달러지수(광범위),Trade-Weighted Dollar(Broad),D,Index(2006=100),Fed,level,2026-05-22,119.2868,-0.0822,0.5574,-3.0331,무역가중 달러(광범위). DXY 대용. 26개국 대비. YoY↑=EM 자본유출 압력
 DTWEXAFEGS,10_환율달러,선진국 대비 달러,Dollar vs Advanced Econ.,D,Index,Fed,level,2026-05-22,111.8733,-0.0559,0.8638,-1.4461,선진국 대비 달러. EUR·JPY·GBP 중심. 통화정책 차별화 반영
 DTWEXEMEGS,10_환율달러,신흥국 대비 달러,Dollar vs Emerging Mkts,D,Index,Fed,level,2026-05-22,128.5954,-0.1121,0.2195,-4.8477,신흥국 대비 달러. 상승=EM 자본유출·외채 부담 증가. 원자재 역상관
+DEXJPUS,10_환율달러,USD/JPY 환율,USD/JPY,D,JPY/USD,Fed,level,2026-05-22,159.2,0.04,-0.15,14.48,H.10 공식. 상승=엔약세·캐리 유리. 급락=엔강세·글로벌 risk-off. DTWEXAFEGS(지수)와 혼동 금지
+DEXCHUS,10_환율달러,USD/CNY 환율,USD/CNY,D,CNY/USD,Fed,level,2026-05-22,6.7945,-0.008,-0.0414,-0.4249,H.10 공식. 상승=위안 약세·EM·원화 압력. ^HSI(홍콩 주식)와 다른 지표
 WALCL,11_Fed유동성,Fed 총자산,Fed Total Assets,W,Mil.USD,Fed,level,2026-05-20,6713643.0,-14859.0,6224.0,24917.0,"Fed 총자산. QE 확대/QT 축소의 결과값. 감소=유동성 흡수(긴축), 증가=유동성 공급"
+TREAST,11_Fed유동성,Fed 국채 보유,Fed Treasury Holdings,W,Mil.USD,Fed,level,2026-05-20,4457712.0,7477.0,37445.0,244197.0,WALCL 세부(국채). TREAST+WSHOMCB≠WALCL(기타자산 포함). QT 국채 축소 속도
+WSHOMCB,11_Fed유동성,Fed MBS 보유,Fed MBS Holdings,W,Mil.USD,Fed,level,2026-05-20,1977661.0,-3399.0,-15615.0,-191635.0,WALCL 세부(MBS). MBST 폐기→WSHOMCB 사용. TREAST+WSHOMCB≠WALCL
 RRPONTSYD,11_Fed유동성,역레포 잔액(ON RRP),Overnight Reverse Repo,D,Bil.USD,NY Fed,level,2026-05-27,1.853,0.066,1.21,-160.949,역레포(ON RRP). 과잉 유동성 흡수. 0 근접=유동성 고갈. QT 종료 시그널
 WTREGEN,11_Fed유동성,재무부 일반계좌(TGA),Treasury General Account,W,Mil.USD,Fed,level,2026-05-20,781293.0,-57291.0,-224675.0,278238.0,재무부 일반계좌(TGA). TGA↑=유동성 흡수(국채 발행). TGA↓=유동성 공급
 TOTRESNS,11_Fed유동성,은행 지급준비금,Total Reserves,M,Bil.USD,Fed,level,2026-04-01,3018.0,1.9,50.2,-337.0,은행 지급준비금. $3T↓ 유동성 긴장 시작. 은행간 금리 변동성 확대
 BOGMBASE,11_Fed유동성,본원통화,Monetary Base,M,Bil.USD,Fed,yoy_pct,2026-04-01,5470.4,0.22,1.26,-4.57,본원통화 YoY. 통화 공급 기초. YoY 음수=긴축 기조. 인플레 장기 추세
-NASDAQQGLDI,12_원자재,"금 가격(NASDAQ 지수, USD/oz 아님)",Gold Price Index (NASDAQ Gold FLOWS103),D,Index (not USD/oz),Nasdaq,level,2026-05-26,2891.67,4.79,-101.55,49.71,⚠ LBMA Fix(GOLDAMGBD228NLBM) API 오류로 대체. 지수단위(Index)이며 달러 현물가 아님. 절대값 비교 불가 — 추세·방향성만 참고
+NASDAQQGLDI,12_원자재,"금 가격(NASDAQ 지수, USD/oz 아님)",Gold Price Index (NASDAQ Gold FLOWS103),D,Index (not USD/oz),Nasdaq,level,2026-05-27,2862.55,-29.12,-84.48,-22.63,⚠ LBMA Fix(GOLDAMGBD228NLBM) API 오류로 대체. 지수단위(Index)이며 달러 현물가 아님. 절대값 비교 불가 — 추세·방향성만 참고
 DCOILWTICO,12_원자재,WTI 원유,WTI Crude Oil,D,USD/Barrel,EIA,level,2026-05-18,112.25,3.26,21.19,47.21,WTI 원유. $60↓ 수요위축 우려. $80↑ 인플레 압력. $100↑ 스태그 리스크
 DHHNGSP,12_원자재,천연가스 현물,Henry Hub Natural Gas,D,$/MMBTU,EIA,level,2026-05-18,3.07,0.18,0.26,-0.15,천연가스. 에너지 보조. 계절성 강함. $4↑ 유틸리티 비용 전가→CPI 영향
 PCOPPUSDM,12_원자재,구리 가격,Copper Price,M,USD/MT,IMF,level,2026-03-01,12528.70954545455,-422.6355,737.7455,2792.8862,구리(Dr.Copper). 글로벌 경기 선행. 중국 수요 프록시. YoY↑=확장 기대
@@ -71,7 +77,7 @@ PNICKUSDM,12_원자재,니켈,Nickel Price,M,USD/MT,IMF,level,2026-03-01,17076.2
 PWHEAMTUSDM,12_원자재,밀,Wheat Price,M,USD/MT,IMF,level,2026-03-01,193.8771220833334,19.1246,28.2505,14.2706,밀. 식량 안보 핵심. 흑해 지정학 민감. CPI 식품 구성요소
 PMAIZMTUSDM,12_원자재,옥수수,Corn Price,M,USD/MT,IMF,level,2026-03-01,213.3041428571428,2.6687,7.9891,5.5525,옥수수. 식량/사료/바이오연료. 에탄올 수요=유가 연동. 기후 민감
 PALLFNFINDEXM,12_원자재,전체 원자재 가격지수,All Commodity Index,M,Index(2016=100),IMF,yoy_pct,2026-03-01,218.8054299356044,18.69,28.12,30.52,원자재 종합지수 YoY. 전체 원자재 동향. 30%↑ 인플레 경고. 음수=디플레 압력
-SP500,13_주가지수,S&P 500,S&P 500 Index,D,Index,S&P,level,2026-05-22,7473.47,27.75,308.39,1628.86,미국 대표 주가. 200일선 하회→기술적 약세. 고점 대비 -10%=조정. -20%=약세장
+SP500,13_주가지수,S&P 500,S&P 500 Index,D,Index,S&P,level,2026-05-27,7520.36,1.24,381.56,1717.54,미국 대표 주가. 200일선 하회→기술적 약세. 고점 대비 -10%=조정. -20%=약세장
 COPPER_GOLD_RATIO,15_파생지표,구리/금 비율,Copper/Gold Ratio,M,Ratio,Calculated,calculated,2026-03-01,4.0618,0.027,0.2915,0.6416,"⚠ 구리(USD/MT)÷금NASDAQ지수(Index). 금이 지수단위이므로 비율 절대값 무의미 — 방향성(상승=경기낙관·위험선호, 하락=위험회피)만 유효. 장기금리 방향성과 높은 상관"
 KOR_US_10Y_SPREAD,15_파생지표,한미 10년물 금리차(한-미),KOR-US 10Y Yield Spread,M,%p,Calculated,calculated,2026-04-01,-0.5821,-0.0642,0.1464,1.0389,"한국 10Y(IRLTLT01KRM156N) - 미국 10Y(DGS10, 일간→월평균). 스프레드 축소/역전은 환율 압력 점검"
 KOR_US_POLICY_SPREAD,15_파생지표,한미 기준금리 스프레드(한-미),KOR-US Policy Rate Spread,M,%p,Calculated,calculated,2026-04-01,-1.123,-0.01,-0.014,0.438,"한국 콜금리(IRSTCI01KRM156N) - 미국 FFR(DFF, 일간→월평균). SIG17 한국 크로스 신호 입력"
