@@ -18,7 +18,7 @@ BAMLH0A0HYM2,02_리스크신용,하이일드 스프레드(OAS),ICE BofA US HY OA
 TOTBKCR,02_리스크신용,상업은행 총 대출,Bank Credit All Commercial Banks,W,Bil.USD,Fed,yoy_pct,2026-06-24,19643.2845,0.11,0.33,6.33,은행 총 대출. YoY 증가=경기 확장. YoY 감소=신용 긴축→경기 위축 선행
 NFCI,03_금융스트레스,시카고 금융여건지수,Chicago Fed NFCI,W,Index,Chicago Fed,level,2026-06-26,-0.504,-0.001,0.0,-0.008,시카고 금융여건. 0=평균. -=완화. +=긴축. +1.0↑ 시스템 위기 수준
 STLFSI4,03_금융스트레스,STL 금융스트레스,STL Fed FSI,W,Index,STL Fed,level,2026-06-26,-0.6445,0.3121,0.0429,0.0564,STL 금융스트레스. 0=평균. +1σ↑ 스트레스. 3개 Fed 지수 교차확인
-KCFSI,03_금융스트레스,KC 금융스트레스,KC Financial Stress Index,M,Index,KC Fed,level,2026-05-01,-0.88437352462311,-0.1704,-0.3187,-0.3723,KC 금융스트레스. 0=평균. +1σ↑ 스트레스. NFCI·STLFSI4 보조 확인
+KCFSI,03_금융스트레스,KC 금융스트레스,KC Financial Stress Index,M,Index,KC Fed,level,2026-06-01,-0.763097124745222,0.1204,-0.1755,-0.1455,KC 금융스트레스. 0=평균. +1σ↑ 스트레스. NFCI·STLFSI4 보조 확인
 CFNAI,03_금융스트레스,시카고 경제활동지수,Chicago Fed NAI,M,Index,Chicago Fed,level,2026-05-01,-0.1,-0.29,-0.3,0.2,85개 변수 종합. 0=추세 성장. -0.7↓=침체 진입. +0.7↑=인플레 압력
 UNRATE,04_노동시장,실업률,Unemployment Rate,M,%,BLS,level,2026-06-01,4.2,-0.1,-0.1,-0.1,실업률. Sahm Rule: 3M이평 12M저점 대비 +0.5%p↑=침체. 자연실업률 약 4%
 PAYEMS,04_노동시장,비농업 고용자수,Nonfarm Payrolls,M,Thousands,BLS,mom_diff,2026-06-01,158984.0,57.0,334.0,506.0,비농업 고용 전월차. +200K↑ 견조. +100K↓ 냉각. 0↓ 침체. 3M이평 추세 중시
