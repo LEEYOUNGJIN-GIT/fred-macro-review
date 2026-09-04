@@ -6,6 +6,7 @@ T5YIE,01_금리채권,5Y BEI,5Y Breakeven Inflation,D,%,Fed,level,2026-09-03,2.3
 T5YIFR,01_금리채권,5Y5Y 선도 인플레 기대,5Y5Y Forward Inflation,D,%,Fed,level,2026-09-03,2.33,0.0,0.04,-0.01,Fed 최중시 장기 인플레 앵커링. 2~2.5% 정상. 2.5%↑ 신뢰 훼손
 DGS2,01_금리채권,미국채 2년물,2Y Treasury Yield,D,%,Fed,level,2026-09-02,4.39,0.0,0.21,0.8,단기 금리 기대. Fed 정책 선반영. DFF 대비 괴리=인하/인상 기대 내재
 DGS10,01_금리채권,미국채 10년물,10Y Treasury Yield,D,%,Fed,level,2026-09-02,4.79,0.0,0.16,0.56,글로벌 벤치마크. 모기지·회사채 기준. 5%↑ 재정·기업 부담 가중
+DGS30,01_금리채권,미국채 30년물,30Y Treasury Yield,D,%,Fed,level,2026-09-02,5.27,0.0,0.1,0.35,초장기 금리. 연금·보험 할인율 기준. 재정적자·국채 공급 부담 최선반영. DGS10 대비 확대=텀프리미엄 상승
 TB3MS,01_금리채권,3개월 T-Bill,3M Treasury Bill,M,%,Fed,level,2026-08-01,3.72,-0.01,0.12,-0.4,단기 무위험 금리. DFF와 동행. T10Y3M 산출 기준
 DFF,01_금리채권,연방기금 실효금리(일간),Fed Funds Effective Rate,D,%,Fed,level,2026-09-02,3.63,0.0,0.0,-0.01,Fed 기준금리 실시간. Core PCE 차감→실질금리 갭 산출. 중립금리 약 2.5%
 FEDFUNDS,01_금리채권,연방기금금리(월간),Fed Funds Rate(Monthly),M,%,Fed,level,2026-08-01,3.63,0.0,0.0,-0.7,기준금리 월간 평균. FOMC 결정 직후 변동. DFF의 월간 스무딩
@@ -77,7 +78,7 @@ PNICKUSDM,12_원자재,니켈,Nickel Price,M,USD/MT,IMF,level,2026-07-01,16632.3
 PWHEAMTUSDM,12_원자재,밀,Wheat Price,M,USD/MT,IMF,level,2026-07-01,228.73884495,29.0906,26.0973,63.4722,밀. 식량 안보 핵심. 흑해 지정학 민감. CPI 식품 구성요소
 PMAIZMTUSDM,12_원자재,옥수수,Corn Price,M,USD/MT,IMF,level,2026-07-01,213.1901539821428,17.4083,-1.3338,20.7376,옥수수. 식량/사료/바이오연료. 에탄올 수요=유가 연동. 기후 민감
 PALLFNFINDEXM,12_원자재,전체 원자재 가격지수,All Commodity Index,M,Index(2016=100),IMF,yoy_pct,2026-07-01,193.2044744461968,-0.73,-9.84,16.56,원자재 종합지수 YoY. 전체 원자재 동향. 30%↑ 인플레 경고. 음수=디플레 압력
-SP500,13_주가지수,S&P 500,S&P 500 Index,D,Index,S&P,level,2026-09-02,7666.6,35.13,-56.95,1251.06,미국 대표 주가. 200일선 하회→기술적 약세. 고점 대비 -10%=조정. -20%=약세장
+SP500,13_주가지수,S&P 500,S&P 500 Index,D,Index,S&P,level,2026-09-03,7747.71,81.11,37.75,1299.45,미국 대표 주가. 200일선 하회→기술적 약세. 고점 대비 -10%=조정. -20%=약세장
 COPPER_GOLD_RATIO,15_파생지표,구리/금 비율,Copper/Gold Ratio,M,Ratio,Calculated,calculated,2026-07-01,5.3049,0.259,1.0104,1.8803,"⚠ 구리(USD/MT)÷금NASDAQ지수(Index). 금이 지수단위이므로 비율 절대값 무의미 — 방향성(상승=경기낙관·위험선호, 하락=위험회피)만 유효. 장기금리 방향성과 높은 상관"
 KOR_US_10Y_SPREAD,15_파생지표,한미 10년물 금리차(한-미),KOR-US 10Y Yield Spread,M,%p,Calculated,calculated,2026-06-01,-0.2895,0.1195,0.2284,1.252,"한국 10Y(IRLTLT01KRM156N) - 미국 10Y(DGS10, 일간→월평균). 스프레드 축소/역전은 환율 압력 점검"
 KOR_US_POLICY_SPREAD,15_파생지표,한미 기준금리 스프레드(한-미),KOR-US Policy Rate Spread,M,%p,Calculated,calculated,2026-06-01,-1.0883,0.0024,0.0247,0.7217,"한국 콜금리(IRSTCI01KRM156N) - 미국 FFR(DFF, 일간→월평균). SIG17 한국 크로스 신호 입력"
