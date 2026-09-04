@@ -9,5 +9,5 @@ OECD_KR_CLI,G04_선행지수,한국 OECD CLI,OECD CLI Korea,M,Index,OECD,level,2
 OECD_US_CLI,G04_선행지수,미국 OECD CLI,OECD CLI USA,M,Index,OECD,level,2026-06-01,100.8024,0.0436,0.1628,1.1473,⚠ 글로벌 보조지표. 공식 거시는 fred_latest.md. 월간 CLI. 100=추세. OECD SDMX DF_CLI.
 OECD_DEU_CLI,G04_선행지수,독일 OECD CLI,OECD CLI Germany,M,Index,OECD,level,2026-06-01,100.7201,-0.0434,-0.1676,0.4013,⚠ 글로벌 보조지표. 공식 거시는 fred_latest.md. 월간 CLI. 유로존 대용(DEU). OECD SDMX DF_CLI.
 IMF_KR_CURRENT_ACCOUNT,G05_대외,한국 경상수지,Korea Current Account Balance,Q,USD,IMF,level,2026-01-01,73778900000.0,34610700000.0,37765500000.0,54292500000.0,⚠ 글로벌 보조지표. 공식 거시는 fred_latest.md. 분기 USD. IMF BOP CAB. KOR.NETCD_T.CAB.USD.Q.
-ECB_EURUSD,G06_금융,EUR/USD,EUR/USD Exchange Rate,D,USD/EUR,ECB,level,2026-09-03,1.1615,0.0037,0.0073,-0.0113,⚠ 글로벌 보조지표. 공식 거시는 fred_latest.md. 일간. ECB EXR. FRED DEXUSEU와 단위 확인.
+ECB_EURUSD,G06_금융,EUR/USD,EUR/USD Exchange Rate,D,USD/EUR,ECB,level,2026-09-04,1.1622,0.0007,0.0087,-0.0122,⚠ 글로벌 보조지표. 공식 거시는 fred_latest.md. 일간. ECB EXR. FRED DEXUSEU와 단위 확인.
 ECB_POLICY_RATE_MRO,G06_금융,ECB MRO 금리,ECB Main Refinancing Rate,M,%,ECB,level,2026-06-17,2.4,0.25,-0.25,,⚠ 글로벌 보조지표. 공식 거시는 fred_latest.md. 월간. ECB FM MRR.
