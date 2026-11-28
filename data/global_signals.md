@@ -2,7 +2,7 @@
 
 > **보조 레이어** — 공식 거시는 fred_latest.md 우선
 
-> Generated: 2026-11-28 03:20:26 UTC
+> Generated: 2026-11-28 22:11:33 UTC
 
 ## 종합: 🔵 관심 (score 2.30)
 
