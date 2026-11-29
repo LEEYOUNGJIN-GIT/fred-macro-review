@@ -1,6 +1,6 @@
 # FRED 거시경제 지표 보고서
 
-Generated at: 2026-11-29 02:01:43 UTC
+Generated at: 2026-11-29 22:10:36 UTC
 Data range: 2023-11-30 ~ 2026-11-29
 
 ### Purpose
