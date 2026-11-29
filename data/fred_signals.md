@@ -1,5 +1,5 @@
 # 📡 FRED Macro Signals Dashboard (v3)
-> Generated: 2026-11-29 02:01:43 UTC
+> Generated: 2026-11-29 22:10:37 UTC
 > 18개 신호 종합
 
 ## 종합 위험도: 🟠 경계 (High)
