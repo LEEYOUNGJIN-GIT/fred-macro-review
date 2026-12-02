@@ -14,10 +14,10 @@ SOFR,01_금리채권,SOFR(담보부 익일물),Secured Overnight Financing Rate,
 AAA,01_금리채권,Aaa 회사채 수익률,Moody's Aaa Corp Bond Yield,M,%,Moody's,level,2026-11-01,31,6.06,-0.06,0.18,0.8,최우량 기업 조달비용. 국채+신용 프리미엄. 장기 투자등급 벤치마크
 BAA,01_금리채권,Baa 회사채 수익률,Moody's Baa Corp Bond Yield,M,%,Moody's,level,2026-11-01,31,6.51,-0.08,0.19,0.65,투자등급 하한 조달비용. AAA 대비 스프레드=신용 리스크 프리미엄
 BAA10Y,01_금리채권,Baa-10Y 신용 스프레드,Baa-10Y Treasury Spread,D,%,Moody's/Fed,level,2026-11-27,5,1.56,-0.07,0.13,-0.26,기업 디폴트 프리미엄. 2%=정상. 3%↑ 경계. GFC 피크 6%
-VIXCLS,02_리스크신용,VIX 공포지수,CBOE VIX,D,Index,CBOE,level,2026-11-30,2,21.96,-1.85,0.81,5.3,시장 공포 지수. 15↓ 과도 낙관. 20↑ 불안. 30↑ 위기. 40↑ 패닉
-BAMLH0A0HYM2,02_리스크신용,하이일드 스프레드(OAS),ICE BofA US HY OAS,D,%,ICE/BofA,level,2026-11-30,2,3.6,-0.08,0.17,0.69,하이일드 스프레드(OAS). 확대=신용 스트레스. 축소=리스크온. 급등은 디폴트 우려
+VIXCLS,02_리스크신용,VIX 공포지수,CBOE VIX,D,Index,CBOE,level,2026-12-01,1,19.26,-2.7,-1.57,2.33,시장 공포 지수. 15↓ 과도 낙관. 20↑ 불안. 30↑ 위기. 40↑ 패닉
+BAMLH0A0HYM2,02_리스크신용,하이일드 스프레드(OAS),ICE BofA US HY OAS,D,%,ICE/BofA,level,2026-12-01,1,3.51,-0.09,0.11,0.6,하이일드 스프레드(OAS). 확대=신용 스트레스. 축소=리스크온. 급등은 디폴트 우려
 TOTBKCR,02_리스크신용,상업은행 총 대출,Bank Credit All Commercial Banks,W,Bil.USD,Fed,yoy_pct,2026-11-18,14,20147.3554,0.06,0.65,6.47,은행 총 대출. YoY 증가=경기 확장. YoY 감소=신용 긴축→경기 위축 선행
-NFCI,03_금융스트레스,시카고 금융여건지수,Chicago Fed NFCI,W,Index,Chicago Fed,level,2026-11-20,12,-0.444,0.006,0.022,0.059,시카고 금융여건. 0=평균. -=완화. +=긴축. +1.0↑ 시스템 위기 수준
+NFCI,03_금융스트레스,시카고 금융여건지수,Chicago Fed NFCI,W,Index,Chicago Fed,level,2026-11-27,5,-0.407,0.013,0.049,0.102,시카고 금융여건. 0=평균. -=완화. +=긴축. +1.0↑ 시스템 위기 수준
 STLFSI4,03_금융스트레스,STL 금융스트레스,STL Fed FSI,W,Index,STL Fed,level,2026-11-20,12,-0.0697,0.7961,0.5131,0.054,STL 금융스트레스. 0=평균. +1σ↑ 스트레스. 3개 Fed 지수 교차확인
 KCFSI,03_금융스트레스,KC 금융스트레스,KC Financial Stress Index,M,Index,KC Fed,level,2026-10-01,62,-0.8850476769,0.1025,-0.0465,-0.3455,KC 금융스트레스. 0=평균. +1σ↑ 스트레스. NFCI·STLFSI4 보조 확인
 CFNAI,03_금융스트레스,시카고 경제활동지수,Chicago Fed NAI,M,Index,Chicago Fed,level,2026-10-01,62,-0.06,-0.11,-0.19,0.43,85개 변수 종합. 0=추세 성장. -0.7↓=침체 진입. +0.7↑=인플레 압력
@@ -78,7 +78,7 @@ PNICKUSDM,12_원자재,니켈,Nickel Price,M,USD/MT,IMF,level,2026-10-01,62,1543
 PWHEAMTUSDM,12_원자재,밀,Wheat Price,M,USD/MT,IMF,level,2026-10-01,62,217.4910908317,-29.3607,-11.2478,60.0988,밀. 식량 안보 핵심. 흑해 지정학 민감. CPI 식품 구성요소
 PMAIZMTUSDM,12_원자재,옥수수,Corn Price,M,USD/MT,IMF,level,2026-10-01,62,216.923334375,-19.9928,3.7332,18.9057,옥수수. 식량/사료/바이오연료. 에탄올 수요=유가 연동. 기후 민감
 PALLFNFINDEXM,12_원자재,전체 원자재 가격지수,All Commodity Index,M,Index(2016=100),IMF,yoy_pct,2026-10-01,62,224.9099476289,0.79,16.16,34.02,원자재 종합지수 YoY. 전체 원자재 동향. 30%↑ 인플레 경고. 음수=디플레 압력
-SP500,13_주가지수,S&P 500,S&P 500 Index,D,Index,S&P,level,2026-11-30,2,7344.73,47.24,-235.34,532.12,미국 대표 주가. 200일선 하회→기술적 약세. 고점 대비 -10%=조정. -20%=약세장
+SP500,13_주가지수,S&P 500,S&P 500 Index,D,Index,S&P,level,2026-12-01,1,7404.2,59.47,-137.2,555.11,미국 대표 주가. 200일선 하회→기술적 약세. 고점 대비 -10%=조정. -20%=약세장
 COPPER_GOLD_RATIO,15_파생지표,구리/금 비율,Copper/Gold Ratio,M,Ratio,Calculated,calculated,2026-10-01,62,5.8063,0.2995,0.5014,2.2719,"⚠ 구리(USD/MT)÷금NASDAQ지수(Index). 금이 지수단위이므로 비율 절대값 무의미 — 방향성(상승=경기낙관·위험선호, 하락=위험회피)만 유효. 장기금리 방향성과 높은 상관"
 KOR_US_10Y_SPREAD,15_파생지표,한미 10년물 금리차(한-미),KOR-US 10Y Yield Spread,M,%p,Calculated,calculated,2026-10-01,62,-0.921,-0.386,-0.6075,0.2078,"한국 10Y(IRLTLT01KRM156N) - 미국 10Y(DGS10, 일간→월평균). 스프레드 축소/역전은 환율 압력 점검"
 KOR_US_POLICY_SPREAD,15_파생지표,한미 기준금리 스프레드(한-미),KOR-US Policy Rate Spread,M,%p,Calculated,calculated,2026-10-01,62,-0.851,-0.1483,0.1571,0.7211,"한국 콜금리(IRSTCI01KRM156N) - 미국 FFR(DFF, 일간→월평균). SIG17 한국 크로스 신호 입력"
