@@ -1,5 +1,5 @@
 # 🏛️ FRED Macro Regime Report
-> Generated: 2026-12-01 09:55:34 UTC
+> Generated: 2026-12-02 13:07:49 UTC
 
 ## 📊 현재 레짐
 
@@ -63,7 +63,7 @@
 | 인플레기대(미시간) | MICH | +4.70 | +1.00 |
 | 5Y5Y 선도 인플레 | T5YIFR | +2.13 | 0.00 |
 | 임금 YoY% | CES0500000003 | +3.12 | 0.00 |
-| 원자재 YoY% | PALLFNFINDEXM | +32.82 | +1.00 |
+| 원자재 YoY% | PALLFNFINDEXM | +34.02 | +1.00 |
 | WTI 유가($/bbl) | DCOILWTICO | +82.24 | +0.25 |
 | 주택가격 YoY% | CSUSHPINSA | +2.09 | 0.00 |
 | 30Y 모기지(%) | MORTGAGE30US | +7.21 | -0.25 |
