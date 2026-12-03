@@ -6,9 +6,9 @@
 > - FRED·Market 레이어와 merge 없음. 충돌 시 **항상 FRED 우선**
 > - 한국 CLI는 FRED `KORLOLITOAASTSAM`과 중복 가능 — 교차 확인용
 
-Generated at: 2026-12-02 16:49:45 UTC
-Data range: 2023-12-03 ~ 2026-12-02
-Series count: 9
+Generated at: 2026-12-03 21:00:47 UTC
+Data range: 2023-12-04 ~ 2026-12-03
+Series count: 8
 
 ### Included Series
 
@@ -22,11 +22,10 @@ Series count: 9
 | 6 | WB_US_UNEMP | 노동 | 미국 실업률 | US Unemployment Rate | A | % | World Bank |
 | 7 | IMF_KR_CURRENT_ACCOUNT | 대외 | 한국 경상수지 | Korea Current Account Balance | Q | USD | IMF |
 | 8 | ECB_EURUSD | 금융 | EUR/USD | EUR/USD Exchange Rate | D | USD/EUR | ECB |
-| 9 | ECB_POLICY_RATE_MRO | 금융 | ECB MRO 금리 | ECB Main Refinancing Rate | M | % | ECB |
 
 ## 🌍 글로벌 거시 보조 팩트 테이블
 
-**기준일**: 2026-12-02
+**기준일**: 2026-12-03
 
 
 ### 성장
@@ -60,8 +59,7 @@ Series count: 9
 
 | 지표 | 주기 | 최신값 | 기준일 | 전기비 | 중기비 | YoY비 |
 | --- | --- | --- | --- | --- | --- | --- |
-| EUR/USD | D | 1.09 | 2026-12-02 | -0.01 | -0.04 | -0.08 |
-| ECB MRO 금리 | M | 2.65 | 2026-09-16 | +0.25 | +0.25 | - |
+| EUR/USD | D | 1.08 | 2026-12-03 | -0.00 | -0.04 | -0.08 |
 
 **비교 기간 범례**
 - **전기비**: D=전일, W=전주, M=전월, Q=전분기, A=전년
