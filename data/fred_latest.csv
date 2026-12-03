@@ -63,7 +63,7 @@ DEXCHUS,10_환율달러,USD/CNY 환율,USD/CNY,D,CNY/USD,Fed,level,2026-11-23,10
 WALCL,11_Fed유동성,Fed 총자산,Fed Total Assets,W,Mil.USD,Fed,level,2026-11-25,8,6732044.0,-9408.0,-13591.0,179625.0,"Fed 총자산. QE 확대/QT 축소의 결과값. 감소=유동성 흡수(긴축), 증가=유동성 공급"
 TREAST,11_Fed유동성,Fed 국채 보유,Fed Treasury Holdings,W,Mil.USD,Fed,level,2026-11-25,8,4592998.0,5866.0,16416.0,401773.0,WALCL 세부(국채). TREAST+WSHOMCB≠WALCL(기타자산 포함). QT 국채 축소 속도
 WSHOMCB,11_Fed유동성,Fed MBS 보유,Fed MBS Holdings,W,Mil.USD,Fed,level,2026-11-25,8,1869590.0,-13875.0,-13932.0,-184075.0,WALCL 세부(MBS). MBST 폐기→WSHOMCB 사용. TREAST+WSHOMCB≠WALCL
-RRPONTSYD,11_Fed유동성,역레포 잔액(ON RRP),Overnight Reverse Repo,D,Bil.USD,NY Fed,level,2026-12-02,1,0.876,0.306,-4.211,-1.341,역레포(ON RRP). 과잉 유동성 흡수. 0 근접=유동성 고갈. QT 종료 시그널
+RRPONTSYD,11_Fed유동성,역레포 잔액(ON RRP),Overnight Reverse Repo,D,Bil.USD,NY Fed,level,2026-12-03,0,0.94,0.064,0.513,-6.621,역레포(ON RRP). 과잉 유동성 흡수. 0 근접=유동성 고갈. QT 종료 시그널
 WTREGEN,11_Fed유동성,재무부 일반계좌(TGA),Treasury General Account,W,Mil.USD,Fed,level,2026-11-25,8,902038.0,-14575.0,-97689.0,-1356.0,재무부 일반계좌(TGA). TGA↑=유동성 흡수(국채 발행). TGA↓=유동성 공급
 TOTRESNS,11_Fed유동성,은행 지급준비금,Total Reserves,M,Bil.USD,Fed,level,2026-10-01,63,2974.0,7.2,-77.5,29.1,은행 지급준비금. $3T↓ 유동성 긴장 시작. 은행간 금리 변동성 확대
 BOGMBASE,11_Fed유동성,본원통화,Monetary Base,M,Bil.USD,Fed,yoy_pct,2026-10-01,63,5460.2,0.19,-1.15,1.84,본원통화 YoY. 통화 공급 기초. YoY 음수=긴축 기조. 인플레 장기 추세
