@@ -10,6 +10,7 @@ Global Macro Layer — World Bank / OECD / IMF / ECB (no API keys)
 from __future__ import annotations
 
 import os
+import random
 import sys
 import time
 from datetime import datetime, timedelta, timezone
@@ -26,7 +27,7 @@ REQUEST_DELAY = 0.5
 MAX_RETRIES = 3
 RETRY_BACKOFF = 2.0
 MIN_SUCCESS_RATE = 0.5
-HTTP_TIMEOUT = (5, 20)
+HTTP_TIMEOUT = (10, 45)   # (connect, read) — WB는 느릴 때 20초에서 끊기던 문제
 
 END_DATE = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 START_DATE = (datetime.now(timezone.utc) - timedelta(days=1095)).strftime("%Y-%m-%d")
@@ -47,24 +48,65 @@ def _note(desc: str, limit: str = "") -> str:
     return s
 
 
+_SESSION: requests.Session | None = None
+_UA = "fred-macro-review/1.0 (github actions global_fetch)"
+
+
 def _session() -> requests.Session:
-    s = requests.Session()
-    s.trust_env = False
-    return s
+    """커넥션 풀을 재사용한다(매 시도마다 TLS 핸드셰이크 반복 방지)."""
+    global _SESSION
+    if _SESSION is None:
+        s = requests.Session()
+        s.trust_env = False
+        _SESSION = s
+    return _SESSION
 
 
 def _get_json(url: str, *, params: dict | None = None, headers: dict | None = None) -> dict | list:
     last_err: Exception | None = None
+    hdrs = {"User-Agent": _UA, "Accept": "application/json"}
+    if headers:
+        hdrs.update(headers)
     for attempt in range(1, MAX_RETRIES + 1):
         try:
-            r = _session().get(url, params=params, headers=headers, timeout=HTTP_TIMEOUT)
+            r = _session().get(url, params=params, headers=hdrs, timeout=HTTP_TIMEOUT)
             r.raise_for_status()
             return r.json()
         except Exception as e:
             last_err = e
             if attempt < MAX_RETRIES:
-                time.sleep(RETRY_BACKOFF ** attempt)
+                delay = min(RETRY_BACKOFF ** attempt, 15.0) + random.uniform(0, 1.0)
+                print(f" retry {attempt}/{MAX_RETRIES - 1} in {delay:.1f}s", end="", flush=True)
+                time.sleep(delay)
     raise last_err  # type: ignore[misc]
+
+
+def _sdmx_structure(payload: dict) -> dict:
+    """SDMX-JSON 1.0은 data.structure, 3.0은 data.structures[0]을 쓴다.
+
+    OECD(1.0)에서는 'structure', IMF(3.0)에서는 'structures'가 오므로 둘 다 받는다.
+    """
+    if isinstance(payload.get("structure"), dict):
+        return payload["structure"]
+    data = payload.get("data")
+    if isinstance(data, dict):
+        if isinstance(data.get("structure"), dict):
+            return data["structure"]
+        structures = data.get("structures")
+        if isinstance(structures, list) and structures and isinstance(structures[0], dict):
+            return structures[0]
+    errors = payload.get("errors")
+    if errors:
+        raise ValueError(f"SDMX error payload: {str(errors)[:200]}")
+    raise ValueError(f"no SDMX structure in response (keys={list(payload)[:5]})")
+
+
+def _obs_value(raw) -> float | None:
+    """SDMX observations: [value, attr...] 또는 value."""
+    v = raw[0] if isinstance(raw, (list, tuple)) and raw else raw
+    if v is None:
+        return None
+    return float(v)
 
 
 # ═══════════════════════════════════════════════════════════
@@ -222,6 +264,13 @@ WB_MAP = {
     "WB_US_UNEMP": ("US", "SL.UEM.TOTL.ZS"),
 }
 
+# 지표별로 KR·US를 한 번에 받아 요청 수를 6 → 3으로 줄인다(부분 실패 격리).
+WB_INDICATOR_COUNTRIES = {
+    "NY.GDP.MKTP.KD.ZG": ("KR", "US"),
+    "FP.CPI.TOTL.ZG": ("KR", "US"),
+    "SL.UEM.TOTL.ZS": ("KR", "US"),
+}
+
 COMPARE_PERIODS = {
     "D": {"prev": 1, "mid": 20, "yoy": 252},
     "W": {"prev": 1, "mid": 4, "yoy": 52},
@@ -245,24 +294,33 @@ ECB_BASE = "https://data-api.ecb.europa.eu/service/data"
 Obs = list[dict]
 
 
-def fetch_worldbank(country: str, indicator: str) -> Obs:
-    url = f"https://api.worldbank.org/v2/country/{country}/indicator/{indicator}"
+def fetch_worldbank_multi(countries: tuple[str, ...], indicator: str) -> dict[str, Obs]:
+    """국가 여러 개를 한 번에 조회. 반환: {country: obs}."""
+    url = f"https://api.worldbank.org/v2/country/{';'.join(countries)}/indicator/{indicator}"
     j = _get_json(
         url,
         params={
             "format": "json",
             "date": f"{WB_START_YEAR}:{WB_END_YEAR}",
-            "per_page": 500,
+            "per_page": 1000,
         },
     )
-    rows = j[1] if isinstance(j, list) and len(j) > 1 else []
-    obs = [
-        {"date": f"{r['date']}-01-01", "value": float(r["value"])}
-        for r in rows
-        if r.get("value") is not None
-    ]
-    obs.sort(key=lambda x: x["date"], reverse=True)
-    return obs
+    if not isinstance(j, list) or len(j) < 2 or not isinstance(j[1], list):
+        raise ValueError(f"unexpected World Bank payload: {str(j)[:200]}")
+    out: dict[str, Obs] = {c: [] for c in countries}
+    for r in j[1]:
+        iso3 = r.get("countryiso3code") or (r.get("country") or {}).get("id", "")
+        code = {"KOR": "KR", "USA": "US"}.get(iso3, iso3)
+        if code not in out or r.get("value") is None:
+            continue
+        out[code].append({"date": f"{r['date']}-01-01", "value": float(r["value"])})
+    for code in out:
+        out[code].sort(key=lambda x: x["date"], reverse=True)
+    return out
+
+
+def fetch_worldbank(country: str, indicator: str) -> Obs:
+    return fetch_worldbank_multi((country,), indicator).get(country, [])
 
 
 def fetch_ecb(flow: str, key: str) -> Obs:
@@ -272,7 +330,7 @@ def fetch_ecb(flow: str, key: str) -> Obs:
         headers={"Accept": "application/json"},
         params={"startPeriod": START_DATE},
     )
-    structure = j.get("structure") or j.get("data", {}).get("structures", [{}])[0]
+    structure = _sdmx_structure(j)
     time_vals = structure["dimensions"]["observation"][0]["values"]
     times = [v.get("id") or v.get("name") or v.get("value", "") for v in time_vals]
     series = j["dataSets"][0]["series"]
@@ -299,7 +357,7 @@ def fetch_imf_bop() -> Obs:
             "startPeriod": START_DATE[:4],
         },
     )
-    struct = j["data"]["structures"][0]
+    struct = _sdmx_structure(j)
     time_vals = struct["dimensions"]["observation"][0]["values"]
     times = [v.get("value") or v.get("id") for v in time_vals]
     ds = j["data"]["dataSets"][0]
@@ -334,29 +392,39 @@ def fetch_oecd_cli_bulk() -> dict[str, Obs]:
         OECD_CLI_URL,
         params={"format": "jsondata", "lastNObservations": 120},
     )
-    struct = j["data"]["structures"][0]
-    areas = [v["id"] for v in struct["dimensions"]["series"][0]["values"]]
+    struct = _sdmx_structure(j)
+    dims = struct["dimensions"]["series"]
     time_vals = struct["dimensions"]["observation"][0]["values"]
     times = [v.get("id") or v.get("value") or v.get("name", "") for v in time_vals]
     ds = j["data"]["dataSets"][0]
+    series_raw = ds.get("series", {})
+    # REF_AREA 차원의 위치를 찾아 키를 조립한다(차원 순서가 바뀌어도 동작).
+    area_pos = next(
+        (p for p, d in enumerate(dims) if d.get("id") == "REF_AREA"),
+        0,
+    )
+    area_ids = [v.get("id") for v in dims[area_pos]["values"]]
     out: dict[str, Obs] = {}
     targets = {"KOR", "USA", "DEU"}
     for area in targets:
-        if area not in areas:
+        if area not in area_ids:
             out[area] = []
             continue
-        idx = areas.index(area)
-        sk = f"{idx}:0:0:0:0:0:0:0:0"
-        ser = ds.get("series", {}).get(sk, {})
+        key_parts = ["0"] * len(dims)
+        key_parts[area_pos] = str(area_ids.index(area))
+        ser = series_raw.get(":".join(key_parts), {})
         raw = ser.get("observations", {})
         obs: Obs = []
         for oidx, val in raw.items():
             i = int(oidx)
             if i >= len(times):
                 continue
+            v = _obs_value(val)
+            if v is None:
+                continue
             period = str(times[i])
             date = f"{period}-01" if len(period) == 7 else period
-            obs.append({"date": date, "value": float(val[0])})
+            obs.append({"date": date, "value": v})
         obs.sort(key=lambda x: x["date"], reverse=True)
         out[area] = obs
     return out
@@ -365,6 +433,8 @@ def fetch_oecd_cli_bulk() -> dict[str, Obs]:
 def fetch_all_series() -> dict[str, Obs]:
     data: dict[str, Obs] = {}
     oecd_cache: dict[str, Obs] | None = None
+    # 지표별 World Bank 캐시(예외도 저장해 같은 실패를 반복 호출하지 않는다)
+    wb_cache: dict[str, dict[str, Obs] | Exception] = {}
 
     api_total = len(REG)
     cnt = 0
@@ -375,7 +445,17 @@ def fetch_all_series() -> dict[str, Obs]:
         try:
             if provider == "worldbank":
                 country, indicator = WB_MAP[sid]
-                obs = fetch_worldbank(country, indicator)
+                if indicator not in wb_cache:
+                    try:
+                        wb_cache[indicator] = fetch_worldbank_multi(
+                            WB_INDICATOR_COUNTRIES.get(indicator, (country,)), indicator
+                        )
+                    except Exception as wb_err:  # noqa: BLE001
+                        wb_cache[indicator] = wb_err
+                cached = wb_cache[indicator]
+                if isinstance(cached, Exception):
+                    raise cached
+                obs = cached.get(country, [])
             elif provider == "ecb":
                 obs = fetch_ecb(meta["ecb_flow"], meta["ecb_key"])
             elif provider == "imf_bop":
