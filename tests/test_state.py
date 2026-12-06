@@ -204,12 +204,12 @@ def test_render_md_shows_30y_value_not_na():
     md = S.render_md(_payload())
     assert "| 미 30년 | 5.42 | 2026-12-03 | +0.02 | +0.11 | +0.68 | FRED API | - |" in md
     assert "미 30년 | N/A" not in md
-    assert "FRED 원격 조회 메모" not in md
+    assert "출처 메모" not in md
 
 
 def test_render_md_notes_remote_failures():
     md = S.render_md(_payload(fred_diag={"DGS30": "API: timed out / CSV: HTTP Error 403"}))
-    assert "FRED 원격 조회 메모: DGS30: API: timed out / CSV: HTTP Error 403" in md
+    assert "출처 메모: FRED 직접 조회 실패 — DGS30: API: timed out / CSV: HTTP Error 403" in md
 
 
 def main() -> int:

@@ -386,7 +386,7 @@ def build(out_dir: Path) -> int:
         if not f[sid]:
             failed.append(f"FRED {sid}")
     if _fred_diag:
-        print("FRED 원격 조회 메모: " + " | ".join(f"{k}: {v}" for k, v in _fred_diag.items()))
+        print("출처 메모: FRED 직접 조회 실패 — " + " | ".join(f"{k}: {v}" for k, v in _fred_diag.items()))
     crypto = fetch_crypto()
 
     if all(c not in y for c in CORE):
@@ -486,7 +486,7 @@ def render_md(p: dict) -> str:
          f"생성: {p['generated_kst']} KST | 시세 Yahoo·Binance·업비트(B), 금리·스프레드 FRED·미 재무부(A)",
          "값 옆 (장중)은 정규장이 진행 중인 미확정 값이다. 원화 기준 변화는 같은 날짜의 KRW=X 일간 변화로 근사한다.",
          f"실패: {', '.join(p['failed']) if p['failed'] else '없음'}\n"] + (
-        ["FRED 원격 조회 메모: " + " | ".join(f"{k}: {v}" for k, v in p["fred_diag"].items()) + "\n"]
+        ["출처 메모: FRED 직접 조회 실패 — " + " | ".join(f"{k}: {v}" for k, v in p["fred_diag"].items()) + "\n"]
         if p.get("fred_diag") else []
     ) + [
          "## 국면 6개\n",
