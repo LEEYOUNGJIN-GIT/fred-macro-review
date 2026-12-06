@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+tests/test_state.py - state_fetch.py 검증 (pytest 없이도 `python tests/test_state.py`로 실행된다)
+
+이 테스트가 지키는 것
+  [격리]   FRED 시리즈 하나가 실패해도 뒤 시리즈의 원격 조회가 막히지 않는다
+           (예전 _FRED_DOWN 전역 플래그는 첫 실패로 FRED 블록 전체를 사본으로 바꿨다)
+  [폴백]   원격이 안 되면 data/macro/obs/<sid>.csv로 대체하고, 사본이 없으면 N/A로 남긴다
+  [사본]   --refresh-obs는 모형 카탈로그가 관리하지 않는 시리즈(DGS30)의 사본만 갱신한다
+  [표시]   미 30년이 N/A가 아니라 수치로 렌더된다
+모든 데이터는 합성이라 네트워크가 필요 없다.
+"""
+from __future__ import annotations
+
+import csv
+import sys
+import tempfile
+import traceback
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+import state_fetch as S  # noqa: E402
+
+
+def _reset() -> None:
+    S._fred_fails_in_row = 0
+    S._fred_diag.clear()
+
+
+def _write_copy(obs_dir: Path, sid: str, last: float = 5.42) -> Path:
+    obs_dir.mkdir(parents=True, exist_ok=True)
+    p = obs_dir / f"{sid}.csv"
+    p.write_text(f"date,value\n2026-12-02,{last - 0.05}\n2026-12-03,{last}\n", encoding="utf-8")
+    return p
+
+
+class _Remote:
+    """_fetch_fred_remote 대역. down 집합에 든 시리즈만 실패한다."""
+
+    def __init__(self, down=(), value=5.42):
+        self.down = set(down)
+        self.value = value
+        self.calls = []
+
+    def __call__(self, sid: str):
+        self.calls.append(sid)
+        if sid in self.down:
+            raise RuntimeError("API: timed out / CSV: HTTP Error 403")
+        return [("2026-12-02", self.value - 0.05), ("2026-12-03", self.value)], "FRED API"
+
+
+def test_rows_from_api_skips_missing_and_sorts():
+    raw = ('{"observations":[{"date":"2026-12-03","value":"5.42"},'
+           '{"date":"2026-12-01","value":"."},{"date":"2026-12-02","value":"5.40"}]}')
+    rows = S._rows_from_api(raw)
+    assert rows == [("2026-12-02", 5.40), ("2026-12-03", 5.42)]
+
+
+def test_series_failure_does_not_stop_later_series():
+    """DGS30 실패가 뒤 시리즈(DFII10 등)의 원격 조회를 막지 않아야 한다."""
+    with tempfile.TemporaryDirectory() as d:
+        obs = Path(d)
+        _write_copy(obs, "DGS30")
+        _reset()
+        remote = _Remote(down={"DGS30"})
+        saved_remote, saved_obs = S._fetch_fred_remote, S.OBS_DIR
+        S._fetch_fred_remote, S.OBS_DIR = remote, obs
+        try:
+            out = {sid: S.fetch_fred(sid) for sid, _ in S.FRED}
+        finally:
+            S._fetch_fred_remote, S.OBS_DIR = saved_remote, saved_obs
+        assert out["DGS2"][1] == "FRED API"
+        assert out["DGS30"][1] == "FRED(저장소 사본)" and out["DGS30"][0][-1][1] == 5.42
+        # DGS30 뒤에 오는 시리즈도 원격에서 받아야 한다 (전역 차단 금지)
+        assert out["DFII10"][1] == "FRED API", out["DFII10"]
+        assert out["VIXCLS"][1] == "FRED API"
+        assert "DGS30" in S._fred_diag and "403" in S._fred_diag["DGS30"]
+
+
+def test_missing_copy_falls_back_to_na():
+    with tempfile.TemporaryDirectory() as d:
+        _reset()
+        saved_remote, saved_obs = S._fetch_fred_remote, S.OBS_DIR
+        S._fetch_fred_remote, S.OBS_DIR = _Remote(down={"DGS30"}), Path(d)
+        try:
+            rows, src = S.fetch_fred("DGS30")
+        finally:
+            S._fetch_fred_remote, S.OBS_DIR = saved_remote, saved_obs
+        assert rows == [] and src == "N/A"
+        assert "저장소 사본 없음" in S._fred_diag["DGS30"]
+
+
+def test_breaker_after_three_consecutive_failures():
+    """원격이 통째로 막힌 환경에서는 3회 연속 실패 뒤 사본을 쓴다(시간 절약)."""
+    with tempfile.TemporaryDirectory() as d:
+        obs = Path(d)
+        for sid, _ in S.FRED:
+            _write_copy(obs, sid)
+        _reset()
+        remote = _Remote(down={sid for sid, _ in S.FRED})
+        saved_remote, saved_obs = S._fetch_fred_remote, S.OBS_DIR
+        S._fetch_fred_remote, S.OBS_DIR = remote, obs
+        try:
+            out = {sid: S.fetch_fred(sid) for sid, _ in S.FRED}
+        finally:
+            S._fetch_fred_remote, S.OBS_DIR = saved_remote, saved_obs
+        assert len(remote.calls) == S._FRED_BREAKER, remote.calls
+        assert all(src == "FRED(저장소 사본)" for _, src in out.values())
+        assert "__breaker__" in S._fred_diag
+
+
+def test_refresh_obs_copies_only_touches_unmanaged_series():
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        obs = root / "obs"
+        cat = root / "series_catalog.csv"
+        cat.write_text("series_id,name_kr,freq,lag_days,roles,chg,start,expected_start,min_rows,max_ffill,known_limit,source,ecos\n"
+                       "DGS10,미국채 10년물,D,1,display,diff,1990-01-01,1990-01-02,9000,10,,fred,\n"
+                       "DGS30,미국채 30년물,D,1,display,diff,1990-01-01,1990-01-02,9000,10,,fred,\n",
+                       encoding="utf-8")
+        _write_copy(obs, "DGS10", last=5.08)
+        before = (obs / "DGS10.csv").read_text(encoding="utf-8")
+        saved_remote, saved_obs, saved_cat = S._fetch_fred_remote, S.OBS_DIR, S.CATALOG_PATH
+        S._fetch_fred_remote, S.OBS_DIR, S.CATALOG_PATH = _Remote(), obs, cat
+        try:
+            rc = S.refresh_obs_copies(S.FRED)
+        finally:
+            S._fetch_fred_remote, S.OBS_DIR, S.CATALOG_PATH = saved_remote, saved_obs, saved_cat
+        assert (obs / "DGS10.csv").read_text(encoding="utf-8") == before, "카탈로그 관리 파일은 건드리지 않는다"
+        # DGS30이 카탈로그에 있으면 여기서도 건너뛴다
+        assert not (obs / "DGS30.csv").exists()
+        assert rc == 0
+        # 카탈로그에서 빠진 시리즈는 사본이 만들어진다
+        cat.write_text("series_id,name_kr,freq,lag_days,roles,chg,start,expected_start,min_rows,max_ffill,known_limit,source,ecos\n"
+                       "DGS10,미국채 10년물,D,1,display,diff,1990-01-01,1990-01-02,9000,10,,fred,\n",
+                       encoding="utf-8")
+        S._fetch_fred_remote, S.OBS_DIR, S.CATALOG_PATH = _Remote(), obs, cat
+        try:
+            rc = S.refresh_obs_copies(S.FRED)
+        finally:
+            S._fetch_fred_remote, S.OBS_DIR, S.CATALOG_PATH = saved_remote, saved_obs, saved_cat
+        assert rc == 0
+        dgs30 = obs / "DGS30.csv"
+        assert dgs30.exists()
+        with open(dgs30, encoding="utf-8") as f:
+            rows = list(csv.reader(f))
+        assert rows[0] == ["date", "value"] and rows[-1][0] == "2026-12-03" and float(rows[-1][1]) == 5.42
+
+
+def _payload(**over) -> dict:
+    p = {
+        "generated_kst": "2026-12-06 14:00",
+        "failed": [],
+        "fred_diag": {},
+        "prices": [],
+        "fred": [{"id": "DGS30", "name": "미 30년", "value": 5.42, "date": "2026-12-03",
+                  "chg_1d": 0.02, "chg_21": 0.11, "chg_63": 0.68,
+                  "src": "FRED API", "tail_1pct": None, "tail_thr": None}],
+        "state": {},
+        "crypto": {},
+    }
+    p.update(over)
+    return p
+
+
+def test_render_md_shows_30y_value_not_na():
+    md = S.render_md(_payload())
+    assert "| 미 30년 | 5.42 | 2026-12-03 | +0.02 | +0.11 | +0.68 | FRED API | - |" in md
+    assert "미 30년 | N/A" not in md
+    assert "FRED 원격 조회 메모" not in md
+
+
+def test_render_md_notes_remote_failures():
+    md = S.render_md(_payload(fred_diag={"DGS30": "API: timed out / CSV: HTTP Error 403"}))
+    assert "FRED 원격 조회 메모: DGS30: API: timed out / CSV: HTTP Error 403" in md
+
+
+def main() -> int:
+    tests = [(n, f) for n, f in globals().items() if n.startswith("test_") and callable(f)]
+    fails = 0
+    for name, fn in tests:
+        try:
+            fn()
+            print(f"  통과  {name}")
+        except Exception:                                              # noqa: BLE001
+            fails += 1
+            print(f"  실패  {name}")
+            traceback.print_exc()
+    print(f"\n{len(tests) - fails}/{len(tests)} 통과")
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

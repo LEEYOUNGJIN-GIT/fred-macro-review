@@ -6,12 +6,15 @@
 expert_view 시장 갱신이 매일 쓰는 시세표와 국면 6개 지표를 같은 방식으로 계산한다.
 
 • 시세: Yahoo chart API(B), Binance(B), 업비트(B)
-• 금리·스프레드: FRED CSV(A). 접근이 안 되면 저장소의 data/macro/obs/*.csv(같은 FRED 원자료)로 대체
+• 금리·스프레드: FRED(A). API 키가 있으면 공식 API, 없으면 fredgraph.csv. 둘 다 안 되면
+  저장소의 data/macro/obs/*.csv(같은 FRED 원자료)로 대체하고, 대체한 시리즈와 사유를 파일 머리에 적는다
 • 티커 하나가 실패해도 멈추지 않는다. 실패한 값은 N/A로 쓰고 실패 목록을 파일 머리에 적는다
+• FRED 원격 실패는 시리즈별로 격리한다. 한 시리즈 실패가 다른 시리즈의 원격 조회를 막지 않는다
+• FRED_API_KEY가 없으면 공식 API를 건너뛰고 fredgraph.csv를 쓴다
 • 핵심 입력(^GSPC, IEF, KRW=X)이 모두 실패하면 exit 1
 • 외부 패키지 없이 표준 라이브러리만 쓴다(예약 작업 세션에서 바로 실행하기 위해)
 
-사용: python3 state_fetch.py [--out DIR]   (기본 DIR = ./data)
+사용: python3 state_fetch.py [--out DIR] [--refresh-obs]   (기본 DIR = ./data)
 출력: DIR/state_latest.md, DIR/state_latest.json
 """
 from __future__ import annotations
@@ -21,6 +24,7 @@ import csv
 import io
 import json
 import math
+import os
 import sys
 import time
 import urllib.parse
@@ -30,8 +34,11 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 OBS_DIR = BASE_DIR / "data" / "macro" / "obs"
+CATALOG_PATH = BASE_DIR / "macro" / "series_catalog.csv"
 KST = timezone(timedelta(hours=9))
 UA = {"User-Agent": "Mozilla/5.0"}
+FRED_API_URL = "https://api.stlouisfed.org/fred/series/observations"
+FRED_CSV_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}"
 
 # (티커, 표시 이름, 통화)  통화가 USD면 원화 기준 일간 변화를 함께 계산한다
 YAHOO = [
@@ -105,35 +112,119 @@ def fetch_yahoo(ticker: str) -> tuple[list[tuple[str, float]], dict]:
     return out, {"tz": tz, "intraday": intraday}
 
 
-_FRED_DOWN = False
+_FRED_BREAKER = 3        # 원격이 연속 이만큼 실패하면 접근 차단 환경으로 보고 남은 시리즈는 사본을 쓴다
+_fred_fails_in_row = 0   # 연속 실패 수 (성공하면 0으로 돌아간다)
+_fred_diag: dict[str, str] = {}   # 원격 실패 사유 (파일 머리·로그에 적는다)
 
 
-def fetch_fred(sid: str) -> tuple[list[tuple[str, float]], str]:
-    """FRED CSV. 실패하면 저장소 data/macro/obs/<sid>.csv로 대체. (관측, 출처표기)
-    첫 실패 뒤에는 원격을 다시 시도하지 않는다(접근 차단 환경에서 시간 낭비 방지)."""
-    global _FRED_DOWN
-    try:
-        if _FRED_DOWN:
-            raise RuntimeError("FRED 접근 불가")
-        raw = _get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}", timeout=15, tries=2).decode()
-        src = "FRED CSV"
-    except Exception:  # noqa: BLE001
-        _FRED_DOWN = True
-        p = OBS_DIR / f"{sid}.csv"
-        if not p.exists():
-            return [], "N/A"
-        raw = p.read_text(encoding="utf-8")
-        src = "FRED(저장소 사본)"
+def _rows_from_table(raw: str) -> list[tuple[str, float]]:
+    """FRED CSV(DATE,VALUE) 본문 -> [(날짜, 값)] 오름차순. '.' 같은 결측은 건너뛴다."""
     rows = []
     for r in csv.DictReader(io.StringIO(raw)):
         keys = list(r.keys())
-        d, v = r[keys[0]], r[keys[1]]
+        if len(keys) < 2:
+            continue
         try:
-            rows.append((d, float(v)))
+            rows.append((r[keys[0]], float(r[keys[1]])))
         except (TypeError, ValueError):
             continue
     rows.sort()
-    return rows, src
+    return rows
+
+
+def _rows_from_api(raw: str) -> list[tuple[str, float]]:
+    """FRED API(observations JSON) 본문 -> [(날짜, 값)] 오름차순."""
+    obs = json.loads(raw).get("observations") or []
+    rows = []
+    for o in obs:
+        v = o.get("value")
+        if v in (None, "", "."):
+            continue
+        try:
+            rows.append((o["date"], float(v)))
+        except (KeyError, TypeError, ValueError):
+            continue
+    rows.sort()
+    return rows
+
+
+def _fetch_fred_remote(sid: str) -> tuple[list[tuple[str, float]], str]:
+    """FRED 원격 조회. API 키가 있으면 공식 API를 먼저, 없거나 실패하면 fredgraph.csv를 시도한다.
+    두 경로 모두 실패하면 예외(사유 포함)."""
+    errors = []
+    key = os.environ.get("FRED_API_KEY", "").strip()
+    if key:
+        try:
+            url = (f"{FRED_API_URL}?series_id={urllib.parse.quote(sid)}&api_key={urllib.parse.quote(key)}"
+                   "&file_type=json&observation_start=1990-01-01")
+            rows = _rows_from_api(_get(url, timeout=15, tries=2).decode())
+            if rows:
+                return rows, "FRED API"
+            errors.append("API: 관측 없음")
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"API: {str(exc)[:60]}")
+    try:
+        raw = _get(FRED_CSV_URL.format(sid=urllib.parse.quote(sid)), timeout=15, tries=2).decode()
+        rows = _rows_from_table(raw)
+        if rows:
+            return rows, "FRED CSV"
+        errors.append("CSV: 관측 없음")
+    except Exception as exc:  # noqa: BLE001
+        errors.append(f"CSV: {str(exc)[:60]}")
+    raise RuntimeError(" / ".join(errors))
+
+
+def fetch_fred(sid: str) -> tuple[list[tuple[str, float]], str]:
+    """(관측, 출처표기). FRED 원격을 시리즈별로 시도하고, 그 시리즈만 실패하면
+    저장소 data/macro/obs/<sid>.csv로 대체한다. 연속 3개 시리즈가 원격에서 실패하면
+    접근이 차단된 환경으로 보고 남은 시리즈는 사본을 쓴다(전역 차단이 아니라 시간 절약용)."""
+    global _fred_fails_in_row
+    if _fred_fails_in_row < _FRED_BREAKER:
+        try:
+            rows, src = _fetch_fred_remote(sid)
+            _fred_fails_in_row = 0
+            return rows, src
+        except Exception as exc:  # noqa: BLE001
+            _fred_fails_in_row += 1
+            _fred_diag[sid] = str(exc)
+    else:
+        _fred_diag.setdefault("__breaker__", f"원격 {_FRED_BREAKER}회 연속 실패 — 남은 시리즈는 사본")
+    p = OBS_DIR / f"{sid}.csv"
+    if not p.exists():
+        prev = _fred_diag.get(sid, "")
+        _fred_diag[sid] = (prev + " / " if prev else "") + "저장소 사본 없음"
+        return [], "N/A"
+    return _rows_from_table(p.read_text(encoding="utf-8")), "FRED(저장소 사본)"
+
+
+def refresh_obs_copies(series: list[tuple[str, str]]) -> int:
+    """모형 카탈로그(macro/series_catalog.csv)가 관리하지 않는 FRED 시리즈의 data/macro/obs 사본을
+    원격에서 받아 갱신한다. 모형 파이프라인(fetch_history.py)이 소유한 파일은 건드리지 않는다.
+    전체 이력을 받아 원자적으로 교체하므로 사본이 낡은 채로 남지 않는다."""
+    managed: set[str] = set()
+    if CATALOG_PATH.exists():
+        with open(CATALOG_PATH, encoding="utf-8") as f:
+            managed = {r["series_id"] for r in csv.DictReader(f) if r.get("series_id")}
+    OBS_DIR.mkdir(parents=True, exist_ok=True)
+    written, skipped = [], []
+    for sid, _ in series:
+        if sid in managed:
+            continue
+        try:
+            rows, src = _fetch_fred_remote(sid)
+        except Exception as exc:  # noqa: BLE001
+            skipped.append(f"{sid}({str(exc)[:60]})")
+            continue
+        p = OBS_DIR / f"{sid}.csv"
+        tmp = p.with_suffix(".csv.tmp")
+        with open(tmp, "w", encoding="utf-8", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["date", "value"])
+            w.writerows((d, f"{v:g}") for d, v in rows)
+        os.replace(tmp, p)
+        written.append(f"{sid}({len(rows)}행·{src})")
+    print(f"obs 사본 갱신: {len(written)}건 {written}" + (f" / 실패 {skipped}" if skipped else ""))
+    return 0 if not skipped else 1
 
 
 def fetch_crypto() -> dict:
@@ -232,10 +323,15 @@ def build(out_dir: Path) -> int:
             y.pop(t, None)
             failed.append(f"{t}({str(exc)[:40]})")
     f, fsrc = {}, {}
+    _fred_diag.clear()
+    global _fred_fails_in_row
+    _fred_fails_in_row = 0
     for sid, _ in FRED:
         f[sid], fsrc[sid] = fetch_fred(sid)
         if not f[sid]:
             failed.append(f"FRED {sid}")
+    if _fred_diag:
+        print("FRED 원격 조회 메모: " + " | ".join(f"{k}: {v}" for k, v in _fred_diag.items()))
     crypto = fetch_crypto()
 
     if all(c not in y for c in CORE):
@@ -320,6 +416,7 @@ def build(out_dir: Path) -> int:
         st["usdt_premium"] = pct(crypto["KRW-USDT"], fx[-1][1])
 
     payload = {"generated_kst": now.strftime("%Y-%m-%d %H:%M"), "failed": failed,
+               "fred_diag": dict(_fred_diag),
                "prices": rows, "fred": frows, "state": st, "crypto": crypto}
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "state_latest.json").write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -333,7 +430,10 @@ def render_md(p: dict) -> str:
     L = ["# 국면 상태 (state layer)\n",
          f"생성: {p['generated_kst']} KST | 시세 Yahoo·Binance·업비트(B), 금리·스프레드 FRED(A)",
          "값 옆 (장중)은 정규장이 진행 중인 미확정 값이다. 원화 기준 변화는 같은 날짜의 KRW=X 일간 변화로 근사한다.",
-         f"실패: {', '.join(p['failed']) if p['failed'] else '없음'}\n",
+         f"실패: {', '.join(p['failed']) if p['failed'] else '없음'}\n"] + (
+        ["FRED 원격 조회 메모: " + " | ".join(f"{k}: {v}" for k, v in p["fred_diag"].items()) + "\n"]
+        if p.get("fred_diag") else []
+    ) + [
          "## 국면 6개\n",
          "| 국면 | 지표 | 값 |", "| --- | --- | --- |",
          f"| 1. 주식-채권 상관 | S&P500·IEF 일간수익률 63거래일 상관 | {fmt(st.get('corr63'))} ({st.get('corr63_date') or '-'}) |",
@@ -381,4 +481,9 @@ def render_md(p: dict) -> str:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(BASE_DIR / "data"))
-    sys.exit(build(Path(ap.parse_args().out)))
+    ap.add_argument("--refresh-obs", action="store_true",
+                    help="카탈로그가 관리하지 않는 FRED 시리즈의 data/macro/obs 사본만 갱신하고 끝낸다")
+    a = ap.parse_args()
+    if a.refresh_obs:
+        sys.exit(refresh_obs_copies(FRED))
+    sys.exit(build(Path(a.out)))
