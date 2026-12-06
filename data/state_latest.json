@@ -1,5 +1,5 @@
 {
- "generated_kst": "2026-12-06 14:09",
+ "generated_kst": "2026-12-06 14:12",
  "failed": [],
  "fred_diag": {
   "T10YIE": "CSV: The read operation timed out",
@@ -446,16 +446,16 @@
   "dxy_3m": 5.788622077232608,
   "hyg_1m": -1.5092856290131906,
   "hyg_3m": -3.549779002010478,
-  "usdt_premium": 4.407654871119693
+  "usdt_premium": 4.4832578073044305
  },
  "crypto": {
   "btc_tail_1pct": false,
   "btc_tail_thr": 7.121421537318717,
   "btc_prev_chg": -5.321516483516486,
   "btc_prev_close": 43078.71,
-  "btc_last": 43884.24,
+  "btc_last": 43939.88,
   "btc_prev_date": "2026-12-05",
-  "KRW-USDT": 1381.0,
-  "KRW-BTC": 60600000.0
+  "KRW-USDT": 1382.0,
+  "KRW-BTC": 60664000.0
  }
 }
