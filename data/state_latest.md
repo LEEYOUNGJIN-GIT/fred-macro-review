@@ -1,10 +1,10 @@
 # 국면 상태 (state layer)
 
-생성: 2026-12-06 14:01 KST | 시세 Yahoo·Binance·업비트(B), 금리·스프레드 FRED(A)
+생성: 2026-12-06 14:09 KST | 시세 Yahoo·Binance·업비트(B), 금리·스프레드 FRED·미 재무부(A)
 값 옆 (장중)은 정규장이 진행 중인 미확정 값이다. 원화 기준 변화는 같은 날짜의 KRW=X 일간 변화로 근사한다.
-실패: FRED DGS30
+실패: 없음
 
-FRED 원격 조회 메모: DGS2: CSV: The read operation timed out | DGS10: CSV: The read operation timed out | DGS30: CSV: The read operation timed out / 저장소 사본 없음 | __breaker__: 원격 3회 연속 실패 — 남은 시리즈는 사본
+FRED 원격 조회 메모: T10YIE: CSV: The read operation timed out | BAMLH0A0HYM2: CSV: The read operation timed out | BAA10Y: CSV: The read operation timed out | __breaker__: 원격 3회 연속 실패 — 남은 시리즈는 사본
 
 ## 국면 6개
 
@@ -52,10 +52,10 @@ FRED 원격 조회 메모: DGS2: CSV: The read operation timed out | DGS10: CSV:
 
 | 항목 | 값 | 기준일 | 전일 | 1개월(21관측) | 3개월(63관측) | 출처 | 1년 상위 1% 변동 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 미 2년 | 4.86 | 2026-12-03 | +0.00 | +0.27 | +0.47 | FRED(저장소 사본) | - |
-| 미 10년 | 5.08 | 2026-12-03 | +0.01 | +0.17 | +0.29 | FRED(저장소 사본) | 아니오 |
-| 미 30년 | N/A | - | - | - | - | - | - |
-| 미 10년 실질(DFII10) | 2.95 | 2026-12-03 | +0.04 | +0.33 | +0.51 | FRED(저장소 사본) | - |
+| 미 2년 | 4.86 | 2026-12-03 | +0.00 | +0.27 | +0.47 | Treasury.gov(국채 곡선) | - |
+| 미 10년 | 5.08 | 2026-12-03 | +0.01 | +0.17 | +0.29 | Treasury.gov(국채 곡선) | 아니오 |
+| 미 30년 | 5.42 | 2026-12-03 | +0.00 | +0.14 | +0.15 | Treasury.gov(국채 곡선) | - |
+| 미 10년 실질(DFII10) | 2.95 | 2026-12-03 | +0.04 | +0.33 | +0.51 | Treasury.gov(국채 곡선) | - |
 | 10년 기대인플레(T10YIE) | 2.11 | 2026-12-04 | -0.02 | -0.19 | -0.23 | FRED(저장소 사본) | - |
 | HY OAS | 3.48 | 2026-12-03 | +0.00 | +0.16 | +0.80 | FRED(저장소 사본) | 아니오 |
 | Baa-10Y | 1.52 | 2026-12-03 | -0.03 | -0.01 | -0.06 | FRED(저장소 사본) | - |
@@ -63,6 +63,6 @@ FRED 원격 조회 메모: DGS2: CSV: The read operation timed out | DGS10: CSV:
 
 ## 디지털자산
 
-- BTC/USDT 전일 확정 종가 43,079 (2026-12-05, 일간 -5.32%, 1년 상위 1% 변동 아니오), 현재 43,939 (Binance, UTC 일봉)
-- 업비트 KRW-BTC 60,734,000, KRW-USDT 1,383
-- 테더 원화 프리미엄(업비트 KRW-USDT / Yahoo 원/달러) +4.56%
+- BTC/USDT 전일 확정 종가 43,079 (2026-12-05, 일간 -5.32%, 1년 상위 1% 변동 아니오), 현재 43,884 (Binance, UTC 일봉)
+- 업비트 KRW-BTC 60,600,000, KRW-USDT 1,381
+- 테더 원화 프리미엄(업비트 KRW-USDT / Yahoo 원/달러) +4.41%
