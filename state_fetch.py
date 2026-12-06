@@ -6,8 +6,9 @@
 expert_view 시장 갱신이 매일 쓰는 시세표와 국면 6개 지표를 같은 방식으로 계산한다.
 
 • 시세: Yahoo chart API(B), Binance(B), 업비트(B)
-• 금리·스프레드: FRED(A). API 키가 있으면 공식 API, 없으면 fredgraph.csv. 둘 다 안 되면
-  저장소의 data/macro/obs/*.csv(같은 FRED 원자료)로 대체하고, 대체한 시리즈와 사유를 파일 머리에 적는다
+• 금리·스프레드: FRED(A). API 키가 있으면 공식 API, 그다음 재무부 일별 국채 곡선(같은 원자료),
+  마지막으로 fredgraph.csv를 시도하고, 모두 안 되면 저장소의 data/macro/obs/*.csv로 대체한다
+  대체한 시리즈와 사유는 파일 머리와 실행 로그에 적는다
 • 티커 하나가 실패해도 멈추지 않는다. 실패한 값은 N/A로 쓰고 실패 목록을 파일 머리에 적는다
 • FRED 원격 실패는 시리즈별로 격리한다. 한 시리즈 실패가 다른 시리즈의 원격 조회를 막지 않는다
 • FRED_API_KEY가 없으면 공식 API를 건너뛰고 fredgraph.csv를 쓴다
@@ -39,6 +40,17 @@ KST = timezone(timedelta(hours=9))
 UA = {"User-Agent": "Mozilla/5.0"}
 FRED_API_URL = "https://api.stlouisfed.org/fred/series/observations"
 FRED_CSV_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}"
+TREASURY_URL = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
+                "daily-treasury-rates.csv/{year}/all?type={kind}&field_tdr_date_value={year}&page&_format=csv")
+TREASURY_PAR = "daily_treasury_yield_curve"
+TREASURY_REAL = "daily_treasury_real_yield_curve"
+# sid -> (곡선 종류, 열 이름, 되짚어 받을 연수)  FRED의 국채 상수만기 수익률은 재무부 일별 곡선이 원자료다
+TREASURY_SERIES = {
+    "DGS2": (TREASURY_PAR, "2 Yr", 11),
+    "DGS10": (TREASURY_PAR, "10 Yr", 11),
+    "DGS30": (TREASURY_PAR, "30 Yr", 11),
+    "DFII10": (TREASURY_REAL, "10 YR", 11),
+}
 
 # (티커, 표시 이름, 통화)  통화가 USD면 원화 기준 일간 변화를 함께 계산한다
 YAHOO = [
@@ -115,6 +127,7 @@ def fetch_yahoo(ticker: str) -> tuple[list[tuple[str, float]], dict]:
 _FRED_BREAKER = 3        # 원격이 연속 이만큼 실패하면 접근 차단 환경으로 보고 남은 시리즈는 사본을 쓴다
 _fred_fails_in_row = 0   # 연속 실패 수 (성공하면 0으로 돌아간다)
 _fred_diag: dict[str, str] = {}   # 원격 실패 사유 (파일 머리·로그에 적는다)
+_treasury_cache: dict[tuple[str, int], str] = {}   # (곡선 종류, 연도) -> CSV 본문
 
 
 def _rows_from_table(raw: str) -> list[tuple[str, float]]:
@@ -148,9 +161,43 @@ def _rows_from_api(raw: str) -> list[tuple[str, float]]:
     return rows
 
 
-def _fetch_fred_remote(sid: str) -> tuple[list[tuple[str, float]], str]:
-    """FRED 원격 조회. API 키가 있으면 공식 API를 먼저, 없거나 실패하면 fredgraph.csv를 시도한다.
-    두 경로 모두 실패하면 예외(사유 포함)."""
+def _rows_from_treasury(text: str, column: str) -> list[tuple[str, float]]:
+    """미 재무부 일별 국채 곡선 CSV -> [(날짜, 값)] 오름차순. 해당 만기 열이 없는 행은 건넌다."""
+    rows = []
+    for r in csv.DictReader(io.StringIO(text)):
+        v = (r.get(column) or "").strip()
+        if not v:
+            continue
+        try:
+            d = datetime.strptime((r.get("Date") or "").strip(), "%m/%d/%Y").strftime("%Y-%m-%d")
+            rows.append((d, float(v)))
+        except (TypeError, ValueError):
+            continue
+    rows.sort()
+    return rows
+
+
+def _fetch_treasury(sid: str) -> list[tuple[str, float]]:
+    """미 재무부 일별 국채 곡선에서 해당 만기의 관측치를 받는다(연도별 파일, 연 단위 캐시).
+    FRED DGS 계열과 값이 같은 원자료다."""
+    kind, column, years = TREASURY_SERIES[sid]
+    this_year = datetime.now(KST).year
+    rows = []
+    for year in range(this_year - years + 1, this_year + 1):
+        key = (kind, year)
+        if key not in _treasury_cache:
+            try:
+                _treasury_cache[key] = _get(TREASURY_URL.format(year=year, kind=kind), timeout=20, tries=2).decode()
+            except Exception:  # noqa: BLE001
+                _treasury_cache[key] = ""       # 실패한 연도는 건너뛰고 다음 연도로
+        rows += _rows_from_treasury(_treasury_cache[key], column)
+    rows.sort()
+    return rows
+
+
+def _fetch_remote(sid: str) -> tuple[list[tuple[str, float]], str]:
+    """원격 조회. ① FRED API(키 있을 때) → ② 재무부 국채 곡선(해당 만기가 있을 때) → ③ fredgraph.csv.
+    모두 실패하면 예외(사유 포함)."""
     errors = []
     key = os.environ.get("FRED_API_KEY", "").strip()
     if key:
@@ -163,6 +210,14 @@ def _fetch_fred_remote(sid: str) -> tuple[list[tuple[str, float]], str]:
             errors.append("API: 관측 없음")
         except Exception as exc:  # noqa: BLE001
             errors.append(f"API: {str(exc)[:60]}")
+    if sid in TREASURY_SERIES:
+        try:
+            rows = _fetch_treasury(sid)
+            if rows:
+                return rows, "Treasury.gov(국채 곡선)"
+            errors.append("Treasury: 관측 없음")
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"Treasury: {str(exc)[:60]}")
     try:
         raw = _get(FRED_CSV_URL.format(sid=urllib.parse.quote(sid)), timeout=15, tries=2).decode()
         rows = _rows_from_table(raw)
@@ -181,7 +236,7 @@ def fetch_fred(sid: str) -> tuple[list[tuple[str, float]], str]:
     global _fred_fails_in_row
     if _fred_fails_in_row < _FRED_BREAKER:
         try:
-            rows, src = _fetch_fred_remote(sid)
+            rows, src = _fetch_remote(sid)
             _fred_fails_in_row = 0
             return rows, src
         except Exception as exc:  # noqa: BLE001
@@ -211,14 +266,14 @@ def refresh_obs_copies(series: list[tuple[str, str]]) -> int:
         if sid in managed:
             continue
         try:
-            rows, src = _fetch_fred_remote(sid)
+            rows, src = _fetch_remote(sid)
         except Exception as exc:  # noqa: BLE001
             skipped.append(f"{sid}({str(exc)[:60]})")
             continue
         p = OBS_DIR / f"{sid}.csv"
         tmp = p.with_suffix(".csv.tmp")
         with open(tmp, "w", encoding="utf-8", newline="") as f:
-            w = csv.writer(f)
+            w = csv.writer(f, lineterminator="\n")
             w.writerow(["date", "value"])
             w.writerows((d, f"{v:g}") for d, v in rows)
         os.replace(tmp, p)
@@ -428,7 +483,7 @@ def build(out_dir: Path) -> int:
 def render_md(p: dict) -> str:
     st = p["state"]
     L = ["# 국면 상태 (state layer)\n",
-         f"생성: {p['generated_kst']} KST | 시세 Yahoo·Binance·업비트(B), 금리·스프레드 FRED(A)",
+         f"생성: {p['generated_kst']} KST | 시세 Yahoo·Binance·업비트(B), 금리·스프레드 FRED·미 재무부(A)",
          "값 옆 (장중)은 정규장이 진행 중인 미확정 값이다. 원화 기준 변화는 같은 날짜의 KRW=X 일간 변화로 근사한다.",
          f"실패: {', '.join(p['failed']) if p['failed'] else '없음'}\n"] + (
         ["FRED 원격 조회 메모: " + " | ".join(f"{k}: {v}" for k, v in p["fred_diag"].items()) + "\n"]

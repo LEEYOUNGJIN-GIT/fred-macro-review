@@ -14,6 +14,7 @@ tests/test_state.py - state_fetch.py 검증 (pytest 없이도 `python tests/test
 from __future__ import annotations
 
 import csv
+import os
 import sys
 import tempfile
 import traceback
@@ -37,7 +38,7 @@ def _write_copy(obs_dir: Path, sid: str, last: float = 5.42) -> Path:
 
 
 class _Remote:
-    """_fetch_fred_remote 대역. down 집합에 든 시리즈만 실패한다."""
+    """_fetch_remote 대역. down 집합에 든 시리즈만 실패한다."""
 
     def __init__(self, down=(), value=5.42):
         self.down = set(down)
@@ -65,12 +66,12 @@ def test_series_failure_does_not_stop_later_series():
         _write_copy(obs, "DGS30")
         _reset()
         remote = _Remote(down={"DGS30"})
-        saved_remote, saved_obs = S._fetch_fred_remote, S.OBS_DIR
-        S._fetch_fred_remote, S.OBS_DIR = remote, obs
+        saved_remote, saved_obs = S._fetch_remote, S.OBS_DIR
+        S._fetch_remote, S.OBS_DIR = remote, obs
         try:
             out = {sid: S.fetch_fred(sid) for sid, _ in S.FRED}
         finally:
-            S._fetch_fred_remote, S.OBS_DIR = saved_remote, saved_obs
+            S._fetch_remote, S.OBS_DIR = saved_remote, saved_obs
         assert out["DGS2"][1] == "FRED API"
         assert out["DGS30"][1] == "FRED(저장소 사본)" and out["DGS30"][0][-1][1] == 5.42
         # DGS30 뒤에 오는 시리즈도 원격에서 받아야 한다 (전역 차단 금지)
@@ -82,12 +83,12 @@ def test_series_failure_does_not_stop_later_series():
 def test_missing_copy_falls_back_to_na():
     with tempfile.TemporaryDirectory() as d:
         _reset()
-        saved_remote, saved_obs = S._fetch_fred_remote, S.OBS_DIR
-        S._fetch_fred_remote, S.OBS_DIR = _Remote(down={"DGS30"}), Path(d)
+        saved_remote, saved_obs = S._fetch_remote, S.OBS_DIR
+        S._fetch_remote, S.OBS_DIR = _Remote(down={"DGS30"}), Path(d)
         try:
             rows, src = S.fetch_fred("DGS30")
         finally:
-            S._fetch_fred_remote, S.OBS_DIR = saved_remote, saved_obs
+            S._fetch_remote, S.OBS_DIR = saved_remote, saved_obs
         assert rows == [] and src == "N/A"
         assert "저장소 사본 없음" in S._fred_diag["DGS30"]
 
@@ -100,12 +101,12 @@ def test_breaker_after_three_consecutive_failures():
             _write_copy(obs, sid)
         _reset()
         remote = _Remote(down={sid for sid, _ in S.FRED})
-        saved_remote, saved_obs = S._fetch_fred_remote, S.OBS_DIR
-        S._fetch_fred_remote, S.OBS_DIR = remote, obs
+        saved_remote, saved_obs = S._fetch_remote, S.OBS_DIR
+        S._fetch_remote, S.OBS_DIR = remote, obs
         try:
             out = {sid: S.fetch_fred(sid) for sid, _ in S.FRED}
         finally:
-            S._fetch_fred_remote, S.OBS_DIR = saved_remote, saved_obs
+            S._fetch_remote, S.OBS_DIR = saved_remote, saved_obs
         assert len(remote.calls) == S._FRED_BREAKER, remote.calls
         assert all(src == "FRED(저장소 사본)" for _, src in out.values())
         assert "__breaker__" in S._fred_diag
@@ -122,12 +123,12 @@ def test_refresh_obs_copies_only_touches_unmanaged_series():
                        encoding="utf-8")
         _write_copy(obs, "DGS10", last=5.08)
         before = (obs / "DGS10.csv").read_text(encoding="utf-8")
-        saved_remote, saved_obs, saved_cat = S._fetch_fred_remote, S.OBS_DIR, S.CATALOG_PATH
-        S._fetch_fred_remote, S.OBS_DIR, S.CATALOG_PATH = _Remote(), obs, cat
+        saved_remote, saved_obs, saved_cat = S._fetch_remote, S.OBS_DIR, S.CATALOG_PATH
+        S._fetch_remote, S.OBS_DIR, S.CATALOG_PATH = _Remote(), obs, cat
         try:
             rc = S.refresh_obs_copies(S.FRED)
         finally:
-            S._fetch_fred_remote, S.OBS_DIR, S.CATALOG_PATH = saved_remote, saved_obs, saved_cat
+            S._fetch_remote, S.OBS_DIR, S.CATALOG_PATH = saved_remote, saved_obs, saved_cat
         assert (obs / "DGS10.csv").read_text(encoding="utf-8") == before, "카탈로그 관리 파일은 건드리지 않는다"
         # DGS30이 카탈로그에 있으면 여기서도 건너뛴다
         assert not (obs / "DGS30.csv").exists()
@@ -136,11 +137,11 @@ def test_refresh_obs_copies_only_touches_unmanaged_series():
         cat.write_text("series_id,name_kr,freq,lag_days,roles,chg,start,expected_start,min_rows,max_ffill,known_limit,source,ecos\n"
                        "DGS10,미국채 10년물,D,1,display,diff,1990-01-01,1990-01-02,9000,10,,fred,\n",
                        encoding="utf-8")
-        S._fetch_fred_remote, S.OBS_DIR, S.CATALOG_PATH = _Remote(), obs, cat
+        S._fetch_remote, S.OBS_DIR, S.CATALOG_PATH = _Remote(), obs, cat
         try:
             rc = S.refresh_obs_copies(S.FRED)
         finally:
-            S._fetch_fred_remote, S.OBS_DIR, S.CATALOG_PATH = saved_remote, saved_obs, saved_cat
+            S._fetch_remote, S.OBS_DIR, S.CATALOG_PATH = saved_remote, saved_obs, saved_cat
         assert rc == 0
         dgs30 = obs / "DGS30.csv"
         assert dgs30.exists()
@@ -163,6 +164,40 @@ def _payload(**over) -> dict:
     }
     p.update(over)
     return p
+
+
+def test_rows_from_treasury_parses_date_and_skips_missing():
+    text = ('Date,"2 Yr","10 Yr","30 Yr"\n'
+            '12/03/2026,4.86,5.08,5.42\n'
+            '12/02/2026,4.86,5.07,5.42\n'
+            '12/01/2026,4.84,5.06,\n')
+    rows = S._rows_from_treasury(text, "30 Yr")
+    assert rows == [("2026-12-02", 5.42), ("2026-12-03", 5.42)]
+    assert S._rows_from_treasury(text, "없는 열") == []
+
+
+def test_treasury_curve_used_when_fred_paths_fail():
+    """러너에서 fredgraph.csv가 막혀도 재무부 국채 곡선으로 실수치를 받아야 한다."""
+    saved_key = os.environ.pop("FRED_API_KEY", None)
+    saved_get, saved_cache = S._get, dict(S._treasury_cache)
+    text = 'Date,"2 Yr","10 Yr","30 Yr"\n12/03/2026,4.86,5.08,5.42\n'
+    S._get = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("CSV: The read operation timed out"))
+    S._treasury_cache.clear()
+    try:
+        # 연도별 파일은 한 번만 받아 캐시한다
+        for year in range(2016, datetime_now_year() + 1):
+            S._treasury_cache[(S.TREASURY_PAR, year)] = text
+        rows, src = S._fetch_remote("DGS30")
+        assert src.startswith("Treasury.gov"), src
+        assert rows[-1] == ("2026-12-03", 5.42)
+    finally:
+        S._get, S._treasury_cache = saved_get, saved_cache
+        if saved_key is not None:
+            os.environ["FRED_API_KEY"] = saved_key
+
+
+def datetime_now_year() -> int:
+    return S.datetime.now(S.KST).year
 
 
 def test_render_md_shows_30y_value_not_na():
