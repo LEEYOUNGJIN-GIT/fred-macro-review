@@ -141,14 +141,16 @@ def calc_oecd_cli_momentum(df: pd.DataFrame) -> dict:
 
 
 def calc_external_balance(df: pd.DataFrame) -> dict:
+    # global_latest.csv의 IMF 경상수지는 수집 단계에서 이미 B USD(10억 달러)로 변환돼 있다.
+    # 여기서 다시 1e9로 나누면 1e-7 단위가 되므로 하지 않는다.
     ca = safe_val(df, "IMF_KR_CURRENT_ACCOUNT")
     ca_q = safe_val(df, "IMF_KR_CURRENT_ACCOUNT", "chg_prev")
     if ca is None:
         return {"status": "N/A", "value": None, "detail": "데이터 없음", "series": ["IMF_KR_CURRENT_ACCOUNT"]}
-    bil = ca / 1e9
+    bil = ca
     d = [f"경상수지={bil:,.1f}B USD"]
     if ca_q is not None:
-        d.append(f"전분기 Δ={ca_q/1e9:+,.1f}B")
+        d.append(f"전분기 Δ={ca_q:+,.1f}B")
     if ca >= 0:
         st = "흑자" if bil >= 5 else "균형"
     else:

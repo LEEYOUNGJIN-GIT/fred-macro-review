@@ -221,11 +221,12 @@ REG = {
         "kr": "한국 경상수지",
         "en": "Korea Current Account Balance",
         "freq": "Q",
-        "unit": "USD",
+        "unit": "B USD",
+        "unit_div": 1_000_000_000,   # IMF BOP 원값은 USD 절대액 → 수집 직후 10억 달러로 통일
         "src": "IMF",
         "tf": "level",
         "provider": "imf_bop",
-        "note": _note("분기 USD", "IMF BOP CAB. KOR.NETCD_T.CAB.USD.Q"),
+        "note": _note("분기, 10억 달러(B USD)", "IMF BOP CAB. KOR.NETCD_T.CAB.USD.Q"),
     },
     "ECB_EURUSD": {
         "cat": "G06_금융",
@@ -378,6 +379,20 @@ def fetch_imf_bop() -> Obs:
     return obs
 
 
+def apply_unit_div(obs: Obs, meta: dict) -> Obs:
+    """원천 단위를 표시 단위로 한 번만 변환한다(예: IMF 경상수지 USD → B USD).
+
+    레지스트리 `unit_div`가 없으면 원값 그대로. 이 변환을 수집 직후에 하므로
+    최신값·전기비·중기비·YoY비·CSV·신호가 모두 같은 단위(B USD)로 계산된다.
+    (예전에는 최신값만 fmt_val이 10억으로 나누고 전기비는 원값 USD로 찍혀
+     같은 행에서 단위가 섞였다.)
+    """
+    div = meta.get("unit_div") or 1
+    if div == 1:
+        return obs
+    return [{"date": o["date"], "value": round(o["value"] / div, 6)} for o in obs]
+
+
 def _quarter_to_date(period: str) -> str:
     """2024-Q3 -> 2024-07-01 (quarter start)."""
     if "-Q" not in period:
@@ -467,6 +482,7 @@ def fetch_all_series() -> dict[str, Obs]:
                 obs = oecd_cache.get(meta["ref_area"], [])
             else:
                 obs = []
+            obs = apply_unit_div(obs, meta)
             data[sid] = obs
             print(f" OK {len(obs)}")
         except Exception as e:
@@ -509,7 +525,7 @@ def calc_change(cur, prev, tf: str):
     return None
 
 
-def fmt_val(v):
+def fmt_val(v, suffix: str = ""):
     if v is None:
         return "-"
     av = abs(v)
@@ -519,15 +535,24 @@ def fmt_val(v):
         return f"{v/1_000_000:,.1f}M"
     if av >= 10_000:
         return f"{v:,.0f}"
-    return f"{v:,.2f}"
+    return f"{v:,.2f}{suffix}"
 
 
-def fmt_chg(chg, tf="level"):
+def fmt_chg(chg, tf="level", suffix: str = ""):
     if chg is None:
         return "-"
     if tf in ("yoy_pct", "mom_pct"):
         return f"{chg:+.2f}%"
-    return f"{chg:+.2f}"
+    return f"{chg:+.2f}{suffix}"
+
+
+def unit_suffix(meta: dict) -> str:
+    """'B USD'처럼 단위가 둘 이상 토큰이면 첫 토큰(B)을 수치 뒤에 붙인다.
+
+    '%', 'Index'처럼 한 토큰짜리 단위는 수치에 아무것도 붙이지 않는다.
+    """
+    parts = str(meta.get("unit", "")).split()
+    return parts[0] if len(parts) > 1 else ""
 
 
 def filter_successful(all_data: dict[str, Obs]) -> tuple[dict[str, Obs], dict]:
@@ -556,12 +581,13 @@ def generate_fact_table(all_data: dict, registry: dict | None = None) -> str:
             obs = all_data.get(sid, [])
             comp = get_comparisons(obs, m["freq"])
             tf = m["tf"]
+            sfx = unit_suffix(m)
             val = comp["val"]
             report.append(
-                f"| {m['kr']} | {m['freq']} | {fmt_val(val)} | {comp['date'] or '-'} "
-                f"| {fmt_chg(calc_change(val, comp['prev'], tf), tf)} "
-                f"| {fmt_chg(calc_change(val, comp['mid'], tf), tf)} "
-                f"| {fmt_chg(calc_change(val, comp['yoy'], tf), tf)} |"
+                f"| {m['kr']} | {m['freq']} | {fmt_val(val, sfx)} | {comp['date'] or '-'} "
+                f"| {fmt_chg(calc_change(val, comp['prev'], tf), tf, sfx)} "
+                f"| {fmt_chg(calc_change(val, comp['mid'], tf), tf, sfx)} "
+                f"| {fmt_chg(calc_change(val, comp['yoy'], tf), tf, sfx)} |"
             )
     return "\n".join(report)
 
@@ -596,7 +622,8 @@ def write_markdown(fact_table_md: str, path: Path, registry: dict | None = None)
         "- **YoY비**: D/W/M=1년전, Q=4분기전, A=3년전\n",
         "### Instruction for Claude\n",
         "- 본 파일은 글로벌 보조 레이어입니다. 공식 분석은 fred_latest.md를 우선하세요.",
-        "- IMF 경상수지 단위는 USD(raw). OECD CLI는 100=추세 기준입니다.",
+        "- IMF 경상수지 단위는 10억 달러(B USD)이며 전기비·중기비·YoY비도 같은 단위입니다.",
+        "- OECD CLI는 100=추세 기준입니다.",
         "- World Bank 지표는 연간(A) 업데이트 lag가 클 수 있습니다.",
     ])
     path.parent.mkdir(parents=True, exist_ok=True)
