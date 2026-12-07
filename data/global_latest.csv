@@ -8,6 +8,6 @@ WB_US_UNEMP,G03_노동,미국 실업률,US Unemployment Rate,A,%,World Bank,leve
 OECD_KR_CLI,G04_선행지수,한국 OECD CLI,OECD CLI Korea,M,Index,OECD,level,2026-10-01,101.9779,-0.2447,-0.5506,2.1178,⚠ 글로벌 보조지표. 공식 거시는 fred_latest.md. 월간 CLI. 100=추세. OECD SDMX DF_CLI.
 OECD_US_CLI,G04_선행지수,미국 OECD CLI,OECD CLI USA,M,Index,OECD,level,2026-10-01,100.9566,0.0256,0.1387,1.2722,⚠ 글로벌 보조지표. 공식 거시는 fred_latest.md. 월간 CLI. 100=추세. OECD SDMX DF_CLI.
 OECD_DEU_CLI,G04_선행지수,독일 OECD CLI,OECD CLI Germany,M,Index,OECD,level,2026-10-01,101.1611,0.1422,0.4368,0.6774,⚠ 글로벌 보조지표. 공식 거시는 fred_latest.md. 월간 CLI. 유로존 대용(DEU). OECD SDMX DF_CLI.
-IMF_KR_CURRENT_ACCOUNT,G05_대외,한국 경상수지,Korea Current Account Balance,Q,USD,IMF,level,2026-04-01,116630100000.0,42249900000.0,77461900000.0,88244300000.0,⚠ 글로벌 보조지표. 공식 거시는 fred_latest.md. 분기 USD. IMF BOP CAB. KOR.NETCD_T.CAB.USD.Q.
+IMF_KR_CURRENT_ACCOUNT,G05_대외,한국 경상수지,Korea Current Account Balance,Q,B USD,IMF,level,2026-04-01,116.6301,42.2499,77.4619,88.2443,"⚠ 글로벌 보조지표. 공식 거시는 fred_latest.md. 분기, 10억 달러(B USD). IMF BOP CAB. KOR.NETCD_T.CAB.USD.Q."
 ECB_EURUSD,G06_금융,EUR/USD,EUR/USD Exchange Rate,D,USD/EUR,ECB,level,2026-12-04,1.0801,-0.0026,-0.0364,-0.0836,⚠ 글로벌 보조지표. 공식 거시는 fred_latest.md. 일간. ECB EXR. FRED DEXUSEU와 단위 확인.
 ECB_POLICY_RATE_MRO,G06_금융,ECB MRO 금리,ECB Main Refinancing Rate,M,%,ECB,level,2026-09-16,2.65,0.25,0.25,,⚠ 글로벌 보조지표. 공식 거시는 fred_latest.md. 월간. ECB FM MRR.

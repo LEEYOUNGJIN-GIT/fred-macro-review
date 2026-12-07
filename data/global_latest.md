@@ -6,7 +6,7 @@
 > - FRED·Market 레이어와 merge 없음. 충돌 시 **항상 FRED 우선**
 > - 한국 CLI는 FRED `KORLOLITOAASTSAM`과 중복 가능 — 교차 확인용
 
-Generated at: 2026-12-07 02:36:00 UTC
+Generated at: 2026-12-07 09:28:57 UTC
 Data range: 2023-12-08 ~ 2026-12-07
 Series count: 12
 
@@ -23,7 +23,7 @@ Series count: 12
 | 7 | OECD_KR_CLI | 선행지수 | 한국 OECD CLI | OECD CLI Korea | M | Index | OECD |
 | 8 | OECD_US_CLI | 선행지수 | 미국 OECD CLI | OECD CLI USA | M | Index | OECD |
 | 9 | OECD_DEU_CLI | 선행지수 | 독일 OECD CLI | OECD CLI Germany | M | Index | OECD |
-| 10 | IMF_KR_CURRENT_ACCOUNT | 대외 | 한국 경상수지 | Korea Current Account Balance | Q | USD | IMF |
+| 10 | IMF_KR_CURRENT_ACCOUNT | 대외 | 한국 경상수지 | Korea Current Account Balance | Q | B USD | IMF |
 | 11 | ECB_EURUSD | 금융 | EUR/USD | EUR/USD Exchange Rate | D | USD/EUR | ECB |
 | 12 | ECB_POLICY_RATE_MRO | 금융 | ECB MRO 금리 | ECB Main Refinancing Rate | M | % | ECB |
 
@@ -65,7 +65,7 @@ Series count: 12
 
 | 지표 | 주기 | 최신값 | 기준일 | 전기비 | 중기비 | YoY비 |
 | --- | --- | --- | --- | --- | --- | --- |
-| 한국 경상수지 | Q | 116.63B | 2026-04-01 | +42249900000.00 | +77461900000.00 | +88244300000.00 |
+| 한국 경상수지 | Q | 116.63B | 2026-04-01 | +42.25B | +77.46B | +88.24B |
 
 ### 금융
 
@@ -82,5 +82,6 @@ Series count: 12
 ### Instruction for Claude
 
 - 본 파일은 글로벌 보조 레이어입니다. 공식 분석은 fred_latest.md를 우선하세요.
-- IMF 경상수지 단위는 USD(raw). OECD CLI는 100=추세 기준입니다.
+- IMF 경상수지 단위는 10억 달러(B USD)이며 전기비·중기비·YoY비도 같은 단위입니다.
+- OECD CLI는 100=추세 기준입니다.
 - World Bank 지표는 연간(A) 업데이트 lag가 클 수 있습니다.
