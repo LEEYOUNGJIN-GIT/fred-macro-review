@@ -90,6 +90,46 @@ def test_signal_external_balance_reads_b_usd_without_double_scaling():
     assert sig["status"] == "흑자"
 
 
+def _all_fetched() -> dict:
+    return {sid: [{"date": "2026-10-01", "value": 100.0}] for sid in G.REG}
+
+
+def test_half_of_series_no_longer_passes():
+    data = _all_fetched()
+    for sid in list(G.REG)[: len(G.REG) // 2]:      # 12개 중 6개 실패 = 예전엔 50%로 통과
+        data[sid] = []
+    code, failed = G.check_fetch_outcome(data)
+    assert code == 1
+    assert len(failed) == len(G.REG) // 2
+
+
+def test_all_fetched_passes():
+    assert G.check_fetch_outcome(_all_fetched()) == (0, [])
+
+
+def test_small_outage_passes_but_is_reported():
+    data = _all_fetched()
+    ecb = ["ECB_EURUSD", "ECB_POLICY_RATE_MRO"]
+    for sid in ecb:
+        data[sid] = []
+    assert G.check_fetch_outcome(data) == (0, ecb)               # 허용 예산 2 이내
+
+
+def test_over_budget_fails():
+    data = _all_fetched()
+    for sid in list(G.REG)[:3]:
+        data[sid] = []
+    assert G.check_fetch_outcome(data)[0] == 1                   # 3건은 예산 초과
+
+
+def test_failed_series_stays_in_report_with_warning():
+    data = {SID: _converted()}
+    md = G.generate_fact_table(data, G.REG)          # 나머지 11개는 빈 리스트
+    assert "⚠ 수집 실패 11/12" in md, md
+    assert "| 한국 경상수지 | Q | 116.63B" in md      # 행은 지워지지 않는다
+    assert "| 미국 실질 GDP 성장률 | A | - | - |" in md
+
+
 def main() -> int:
     tests = [(n, f) for n, f in globals().items() if n.startswith("test_") and callable(f)]
     fails = 0

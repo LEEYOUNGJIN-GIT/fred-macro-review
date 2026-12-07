@@ -33,7 +33,12 @@ FRED_BASE_URL = "https://api.stlouisfed.org/fred/series/observations"
 REQUEST_DELAY  = 0.5        # FRED API rate limit 준수
 MAX_RETRIES    = 3           # API 호출 재시도 횟수
 RETRY_BACKOFF  = 2.0         # 지수 백오프 배수
-MIN_SUCCESS_RATE = 0.5       # 50% 미만 성공 시 중단
+# ── 통과 기준 ──
+# 예전에는 성공률 50%만 넘으면 통과였다(99개 중 49개가 빠져도 초록불, 리포트는 N/A 범벅).
+# 실패 시리즈를 ⚠ 목록과 GitHub 경고 주석으로 드러내고, 허용치를 넘으면 exit 1로 중단한다.
+# market_fetch·av_fetch처럼 '하나라도 실패하면 파일 미갱신'으로 두지는 않았다 —
+# 99개를 매일 받는 레이어라 한두 시리즈 일시 장애로 하루 갱신을 통째로 잃을 이유가 없다.
+MAX_FAILED_SERIES = 2        # 허용 실패 건수(약 2%). 3건 이상이면 실패 처리
 
 END_DATE   = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 START_DATE = (datetime.now(timezone.utc) - timedelta(days=1095)).strftime("%Y-%m-%d")
@@ -499,6 +504,19 @@ MID_LABELS = {
 # 4. 핵심 함수 (Core Functions)
 # ═══════════════════════════════════════════════════════════
 
+def failed_series(all_data, registry=REG):
+    """재시도 후에도 관측치가 없는 API 시리즈 목록(정렬). 파생지표는 제외."""
+    return sorted(sid for sid, m in registry.items()
+                  if m.get("tf") != "calculated" and not all_data.get(sid))
+
+
+def check_fetch_outcome(all_data, registry=REG, max_failed=None):
+    """(exit code, 실패 SID). 허용치를 넘으면 1 — 절반만 받고 통과하는 일을 막는다."""
+    budget = MAX_FAILED_SERIES if max_failed is None else max_failed
+    failed = failed_series(all_data, registry)
+    return (1 if len(failed) > budget else 0), failed
+
+
 def fetch_fred_series(series_id, api_key=FRED_API_KEY,
                       start_date=START_DATE, end_date=END_DATE):
     """FRED API에서 단일 시리즈 관측값을 조회한다 (최대 3회 재시도)."""
@@ -722,6 +740,10 @@ def generate_fact_table(all_data, registry=REG):
     report = []
     report.append(f"## 📊 거시경제 팩트 테이블\n")
     report.append(f"**기준일**: {END_DATE}\n")
+    failed = failed_series(all_data, registry)
+    if failed:
+        api_total = sum(1 for m in registry.values() if m.get("tf") != "calculated")
+        report.append(f"\n> ⚠ 수집 실패 {len(failed)}/{api_total}: {', '.join(failed)}\n")
 
     # 카테고리별 그룹화
     categories = {}
@@ -886,12 +908,15 @@ def main():
     all_data = fetch_all_series(REG)
 
     api_total = sum(1 for m in REG.values() if m["tf"] != "calculated")
-    success   = sum(1 for sid, obs in all_data.items() if obs)
+    code, failed = check_fetch_outcome(all_data)
+    success   = api_total - len(failed)
     rate      = success / api_total if api_total > 0 else 0
     print(f"\n  → 성공: {success}/{api_total} ({rate:.0%})")
-    if rate < MIN_SUCCESS_RATE:
-        print(f"❌ 성공률 {rate:.0%} < {MIN_SUCCESS_RATE:.0%} → 중단합니다.")
-        sys.exit(1)
+    if failed:
+        print(f"::warning::수집 실패 {len(failed)}/{api_total}: {', '.join(failed)}")
+    if code:
+        print(f"❌ 수집 실패 {len(failed)}건 > 허용 {MAX_FAILED_SERIES}건 → 중단합니다. (파일 미갱신)")
+        sys.exit(code)
     print("\n[2/4] 파생지표 계산...")
     for k, fn in CALC_FUNCS.items():
         obs = fn(all_data)

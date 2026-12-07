@@ -270,6 +270,11 @@ fred-macro-review/
 
 `Actions` 탭 → `Run workflow` 로 수동 실행도 가능.
 
+- 수집 실패는 리포트 머리의 `⚠ 수집 실패 N/M: SID...` 줄과 GitHub 경고 주석(`::warning::`)으로 남는다.
+  실패 시리즈를 리포트에서 조용히 삭제하지 않는다.
+- 실패 2건까지는 통과(일시적 외부 API 장애 대응), 3건 이상이면 `exit 1`로 **파일 미갱신**.
+  (예전에는 성공률 50%만 넘으면 통과여서 99개 중 49개가 빠져도 초록불이었다)
+
 ### 4단계: Market 보조 워크플로우
 
 `.github/workflows/market_daily.yml` — **KST 화~토 06:00** (미국 일봉 확정 후).
@@ -368,7 +373,7 @@ market_latest.md, market_signals.md 를 보조(시장·한국·breadth)로 읽�
 |------|------|--------|--------|-----|
 | 실행 주기 | 매일 KST 06:10 | 화~토 06:00 | 매일 06:20 | 매일 06:25 |
 | API | FRED 99회 | yfinance 22 | WB/OECD/IMF/ECB | AV 12 calls |
-| fetch 정책 | 50% 미만 중단 | 100% strict | 50% 미만 | **100% strict** |
+| fetch 정책 | 실패 2건까지 허용, 3건↑ 중단 | 100% strict | 실패 2건까지 허용, 3건↑ 중단 | **100% strict** |
 | 히스토리 | fred_history/ | market_history/ | global_history/ | av_history/ |
 | 수동 실행 | FRED Daily Fetch | Market Daily Fetch | Global Daily Fetch | AV Daily Fetch |
 

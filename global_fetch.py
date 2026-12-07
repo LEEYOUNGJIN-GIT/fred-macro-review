@@ -26,7 +26,13 @@ import requests
 REQUEST_DELAY = 0.5
 MAX_RETRIES = 3
 RETRY_BACKOFF = 2.0
-MIN_SUCCESS_RATE = 0.5
+# ── 통과 기준 ──
+# 예전에는 성공률 50%(12개 중 6개)만 넘으면 통과였다. 2026-12-04 19:41 실행은
+# OECD CLI 3종·ECB EURUSD가 빠진 8/12로 초록불 커밋됐고, filter_successful()이
+# 실패 시리즈를 리포트에서 삭제해 흔적도 남지 않았다.
+# 이제는 실패를 리포트(⚠ 목록)와 GitHub 경고 주석에 남기고, 허용치를 넘으면 exit 1.
+MAX_FAILED_SERIES = 2        # 허용 실패 건수: 단일 제공처 일시 장애(ECB 2종 등)는 견디고,
+                             # World Bank(6종)·OECD(3종)처럼 뭉텅이로 빠지면 실패 처리
 HTTP_TIMEOUT = (10, 45)   # (connect, read) — WB는 느릴 때 20초에서 끊기던 문제
 
 END_DATE = datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -555,19 +561,26 @@ def unit_suffix(meta: dict) -> str:
     return parts[0] if len(parts) > 1 else ""
 
 
-def filter_successful(all_data: dict[str, Obs]) -> tuple[dict[str, Obs], dict]:
-    """재시도 후에도 obs가 없는 시리즈는 레지스트리·출력에서 제외."""
-    active_reg = {sid: m for sid, m in REG.items() if all_data.get(sid)}
-    dropped = sorted(set(REG) - set(active_reg))
-    if dropped:
-        print(f"\n  dropped (fetch failed): {', '.join(dropped)}")
-    active_data = {sid: all_data[sid] for sid in active_reg}
-    return active_data, active_reg
+def failed_series(all_data: dict[str, Obs], registry: dict | None = None) -> list[str]:
+    """재시도 후에도 obs가 없는 시리즈 목록(정렬). 리포트에서 지우지 않고 실패로 드러낸다."""
+    reg = registry or REG
+    return sorted(sid for sid in reg if not all_data.get(sid))
+
+
+def check_fetch_outcome(all_data: dict[str, Obs], registry: dict | None = None,
+                        max_failed: int | None = None) -> tuple[int, list[str]]:
+    """(exit code, 실패 SID). 허용치를 넘으면 1 — 절반만 받고 통과하는 일을 막는다."""
+    budget = MAX_FAILED_SERIES if max_failed is None else max_failed
+    failed = failed_series(all_data, registry)
+    return (1 if len(failed) > budget else 0), failed
 
 
 def generate_fact_table(all_data: dict, registry: dict | None = None) -> str:
     reg = registry or REG
     report = ["## 🌍 글로벌 거시 보조 팩트 테이블\n", f"**기준일**: {END_DATE}\n"]
+    failed = failed_series(all_data, reg)
+    if failed:
+        report.append(f"\n> ⚠ 수집 실패 {len(failed)}/{len(reg)}: {', '.join(failed)}\n")
     categories: dict[str, list[str]] = {}
     for sid, m in reg.items():
         categories.setdefault(m["cat"], []).append(sid)
@@ -674,23 +687,24 @@ def main() -> None:
     all_data = fetch_all_series()
 
     api_total = len(REG)
-    success = sum(1 for sid in REG if all_data.get(sid))
-    rate = success / api_total if api_total else 0
-    print(f"\n  -> success: {success}/{api_total} ({rate:.0%})")
-    if rate < MIN_SUCCESS_RATE:
-        print(f"ERROR success rate {rate:.0%} < {MIN_SUCCESS_RATE:.0%} -> abort")
-        sys.exit(1)
+    code, failed = check_fetch_outcome(all_data)
+    success = api_total - len(failed)
+    print(f"\n  -> success: {success}/{api_total} ({success / api_total:.0%})")
+    if failed:
+        print(f"::warning::수집 실패 {len(failed)}/{api_total}: {', '.join(failed)}")
+    if code:
+        print(f"ERROR 수집 실패 {len(failed)}건 > 허용 {MAX_FAILED_SERIES}건 -> abort (파일 미갱신)")
+        sys.exit(code)
 
-    all_data, active_reg = filter_successful(all_data)
-
+    # 실패 시리즈도 레지스트리에 남겨 '-'와 ⚠ 수집 실패 줄로 드러낸다(조용히 삭제하지 않음).
     print("\n[2/3] 팩트 테이블 생성...")
-    fact_md = generate_fact_table(all_data, active_reg)
-    write_markdown(fact_md, DATA_DIR / "global_latest.md", active_reg)
+    fact_md = generate_fact_table(all_data, REG)
+    write_markdown(fact_md, DATA_DIR / "global_latest.md", REG)
 
     print("\n[3/3] CSV 저장...")
-    save_csv(all_data, DATA_DIR / "global_latest.csv", active_reg)
+    save_csv(all_data, DATA_DIR / "global_latest.csv", REG)
     ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-    save_csv(all_data, HISTORY_DIR / f"global_{ts}.csv", active_reg)
+    save_csv(all_data, HISTORY_DIR / f"global_{ts}.csv", REG)
 
     print("\n" + "=" * 60)
     print("Done")
