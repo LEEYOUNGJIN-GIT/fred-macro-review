@@ -1,5 +1,5 @@
 # 🏛️ FRED Macro Regime Report
-> Generated: 2026-12-10 05:44:20 UTC
+> Generated: 2026-12-10 09:30:55 UTC
 
 ## 📊 현재 레짐
 
