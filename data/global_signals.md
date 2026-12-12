@@ -2,7 +2,7 @@
 
 > **보조 레이어** — 공식 거시는 fred_latest.md 우선
 
-> Generated: 2026-12-12 07:46:04 UTC
+> Generated: 2026-12-12 11:11:51 UTC
 
 ## 종합: 🟢 안정 (score 1.48)
 
