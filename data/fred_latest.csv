@@ -10,11 +10,11 @@ DGS30,01_금리채권,미국채 30년물,30Y Treasury Yield,D,%,Fed,level,2026-1
 TB3MS,01_금리채권,3개월 T-Bill,3M Treasury Bill,M,%,Fed,level,2026-11-01,44,4.12,0.07,0.4,0.34,단기 무위험 금리. DFF와 동행. T10Y3M 산출 기준
 DFF,01_금리채권,연방기금 실효금리(일간),Fed Funds Effective Rate,D,%,Fed,level,2026-12-11,4,4.14,0.0,0.26,0.5,Fed 기준금리 실시간. Core PCE 차감→실질금리 갭 산출. 중립금리 약 2.5%
 FEDFUNDS,01_금리채권,연방기금금리(월간),Fed Funds Rate(Monthly),M,%,Fed,level,2026-11-01,44,3.88,0.0,0.25,0.0,기준금리 월간 평균. FOMC 결정 직후 변동. DFF의 월간 스무딩
-SOFR,01_금리채권,SOFR(담보부 익일물),Secured Overnight Financing Rate,D,%,NY Fed,level,2026-12-11,4,4.13,-0.02,0.23,0.18,LIBOR 대체 단기 기준금리. 레포 시장 유동성 반영. DFF와 ±10bp 동행
+SOFR,01_금리채권,SOFR(담보부 익일물),Secured Overnight Financing Rate,D,%,NY Fed,level,2026-12-14,1,4.14,0.01,0.24,0.21,LIBOR 대체 단기 기준금리. 레포 시장 유동성 반영. DFF와 ±10bp 동행
 AAA,01_금리채권,Aaa 회사채 수익률,Moody's Aaa Corp Bond Yield,M,%,Moody's,level,2026-11-01,44,6.06,-0.06,0.18,0.8,최우량 기업 조달비용. 국채+신용 프리미엄. 장기 투자등급 벤치마크
 BAA,01_금리채권,Baa 회사채 수익률,Moody's Baa Corp Bond Yield,M,%,Moody's,level,2026-11-01,44,6.51,-0.08,0.19,0.65,투자등급 하한 조달비용. AAA 대비 스프레드=신용 리스크 프리미엄
 BAA10Y,01_금리채권,Baa-10Y 신용 스프레드,Baa-10Y Treasury Spread,D,%,Moody's/Fed,level,2026-12-11,4,1.6,0.04,0.12,-0.13,기업 디폴트 프리미엄. 2%=정상. 3%↑ 경계. GFC 피크 6%
-VIXCLS,02_리스크신용,VIX 공포지수,CBOE VIX,D,Index,CBOE,level,2026-12-11,4,23.25,-2.98,3.95,8.34,시장 공포 지수. 15↓ 과도 낙관. 20↑ 불안. 30↑ 위기. 40↑ 패닉
+VIXCLS,02_리스크신용,VIX 공포지수,CBOE VIX,D,Index,CBOE,level,2026-12-14,1,24.61,1.36,1.7,10.53,시장 공포 지수. 15↓ 과도 낙관. 20↑ 불안. 30↑ 위기. 40↑ 패닉
 BAMLH0A0HYM2,02_리스크신용,하이일드 스프레드(OAS),ICE BofA US HY OAS,D,%,ICE/BofA,level,2026-12-11,4,3.8,0.04,0.57,0.94,하이일드 스프레드(OAS). 확대=신용 스트레스. 축소=리스크온. 급등은 디폴트 우려
 TOTBKCR,02_리스크신용,상업은행 총 대출,Bank Credit All Commercial Banks,W,Bil.USD,Fed,yoy_pct,2026-12-02,13,20196.3835,-0.04,0.61,6.8,은행 총 대출. YoY 증가=경기 확장. YoY 감소=신용 긴축→경기 위축 선행
 NFCI,03_금융스트레스,시카고 금융여건지수,Chicago Fed NFCI,W,Index,Chicago Fed,level,2026-12-04,11,-0.422,0.001,0.019,0.09,시카고 금융여건. 0=평균. -=완화. +=긴축. +1.0↑ 시스템 위기 수준
@@ -34,7 +34,7 @@ CPIAUCSL,05_물가인플레,CPI 소비자물가,CPI All Urban,M,Index,BLS,yoy_pc
 CPILFESL,05_물가인플레,근원 CPI,Core CPI,M,Index,BLS,yoy_pct,2026-11-01,44,340.732,0.24,0.88,2.93,근원 CPI YoY. 식품·에너지 제외 기조 물가. Fed 2차 참조. 3%↑ 경계
 PCEPI,05_물가인플레,PCE 물가지수,PCE Price Index,M,Index,BEA,yoy_pct,2026-10-01,75,132.703,0.32,1.16,3.84,PCE 물가 YoY. Fed 공식 타겟. CPI보다 소비 가중치 유연. 2%=목표
 PCEPILFE,05_물가인플레,근원 PCE,Core PCE,M,Index,BEA,yoy_pct,2026-10-01,75,131.312,0.29,0.89,3.26,★ Core PCE YoY. Fed 최선호 물가. 목표 2.0%. 2.5%↑ 인하 지연. 3%↑ 긴축 유지
-PPIFIS,05_물가인플레,PPI 생산자물가,PPI Final Demand,M,Index,BLS,yoy_pct,2026-10-01,75,160.254,0.35,2.18,6.52,PPI 최종수요 YoY. 기업 비용→CPI 선행 3~6M. 5%↑ 마진 압박·전가 우려
+PPIFIS,05_물가인플레,PPI 생산자물가,PPI Final Demand,M,Index,BLS,yoy_pct,2026-11-01,44,159.731,-0.13,1.38,5.74,PPI 최종수요 YoY. 기업 비용→CPI 선행 3~6M. 5%↑ 마진 압박·전가 우려
 MICH,05_물가인플레,미시간대 인플레 기대,U.Michigan Inflation Exp.,M,%,U.Michigan,level,2026-10-01,75,4.7,0.1,0.5,0.1,미시간대 1년 인플레 기대. 3%↑ 디앵커링 우려. Fed 커뮤니케이션 리스크
 GDP,06_GDP생산,명목 GDP,Nominal GDP,Q,Bil.USD,BEA,yoy_pct,2026-07-01,167,33056.203,1.51,3.6,6.02,명목 GDP YoY. 경제 규모. 실질+인플레 합산. 세수·부채/GDP 비율 기준
 GDPC1,06_GDP생산,실질 GDP,Real GDP,Q,Bil.2017USD,BEA,yoy_pct,2026-07-01,167,24665.201,1.05,1.61,2.29,실질 GDP QoQ. 2연속 음수=기술적 침체. 잠재성장률 약 2%. 1%↓ 둔화 경고
