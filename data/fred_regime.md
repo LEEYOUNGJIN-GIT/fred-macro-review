@@ -1,5 +1,5 @@
 # 🏛️ FRED Macro Regime Report
-> Generated: 2026-12-17 01:47:18 UTC
+> Generated: 2026-12-17 19:45:46 UTC
 
 ## 📊 현재 레짐
 
@@ -63,7 +63,7 @@
 | 원자재 YoY% | PALLFNFINDEXM | +34.02 | +1.00 |
 | WTI 유가($/bbl) | DCOILWTICO | +77.73 | 0.00 |
 | 주택가격 YoY% | CSUSHPINSA | +2.09 | 0.00 |
-| 30Y 모기지(%) | MORTGAGE30US | +7.23 | -0.25 |
+| 30Y 모기지(%) | MORTGAGE30US | +7.15 | -0.25 |
 
 ## 🔄 레짐 전환 조건
 
