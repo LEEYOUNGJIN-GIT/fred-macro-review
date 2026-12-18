@@ -6,8 +6,8 @@
 > - FRED·Market 레이어와 merge 없음. 충돌 시 **항상 FRED 우선**
 > - 한국 CLI는 FRED `KORLOLITOAASTSAM`과 중복 가능 — 교차 확인용
 
-Generated at: 2026-12-17 19:50:07 UTC
-Data range: 2023-12-18 ~ 2026-12-17
+Generated at: 2026-12-18 00:42:03 UTC
+Data range: 2023-12-19 ~ 2026-12-18
 Series count: 12
 
 ### Included Series
@@ -29,10 +29,7 @@ Series count: 12
 
 ## 🌍 글로벌 거시 보조 팩트 테이블
 
-**기준일**: 2026-12-17
-
-
-> ⚠ 수집 실패 2/12: ECB_EURUSD, ECB_POLICY_RATE_MRO
+**기준일**: 2026-12-18
 
 
 ### 성장
@@ -74,8 +71,8 @@ Series count: 12
 
 | 지표 | 주기 | 최신값 | 기준일 | 전기비 | 중기비 | YoY비 |
 | --- | --- | --- | --- | --- | --- | --- |
-| EUR/USD | D | - | - | - | - | - |
-| ECB MRO 금리 | M | - | - | - | - | - |
+| EUR/USD | D | 1.07 | 2026-12-17 | +0.00 | -0.03 | -0.10 |
+| ECB MRO 금리 | M | 2.90 | 2026-12-23 | +0.25 | +0.75 | - |
 
 **비교 기간 범례**
 - **전기비**: D=전일, W=전주, M=전월, Q=전분기, A=전년
