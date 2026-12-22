@@ -10,12 +10,12 @@ DGS30,01_금리채권,미국채 30년물,30Y Treasury Yield,D,%,Fed,level,2026-1
 TB3MS,01_금리채권,3개월 T-Bill,3M Treasury Bill,M,%,Fed,level,2026-11-01,51,4.12,0.07,0.4,0.34,단기 무위험 금리. DFF와 동행. T10Y3M 산출 기준
 DFF,01_금리채권,연방기금 실효금리(일간),Fed Funds Effective Rate,D,%,Fed,level,2026-12-18,4,4.14,0.0,0.26,0.5,Fed 기준금리 실시간. Core PCE 차감→실질금리 갭 산출. 중립금리 약 2.5%
 FEDFUNDS,01_금리채권,연방기금금리(월간),Fed Funds Rate(Monthly),M,%,Fed,level,2026-11-01,51,3.88,0.0,0.25,0.0,기준금리 월간 평균. FOMC 결정 직후 변동. DFF의 월간 스무딩
-SOFR,01_금리채권,SOFR(담보부 익일물),Secured Overnight Financing Rate,D,%,NY Fed,level,2026-12-18,4,4.18,0.01,0.27,0.43,LIBOR 대체 단기 기준금리. 레포 시장 유동성 반영. DFF와 ±10bp 동행
+SOFR,01_금리채권,SOFR(담보부 익일물),Secured Overnight Financing Rate,D,%,NY Fed,level,2026-12-21,1,4.17,-0.01,0.25,0.48,LIBOR 대체 단기 기준금리. 레포 시장 유동성 반영. DFF와 ±10bp 동행
 AAA,01_금리채권,Aaa 회사채 수익률,Moody's Aaa Corp Bond Yield,M,%,Moody's,level,2026-11-01,51,6.06,-0.06,0.18,0.8,최우량 기업 조달비용. 국채+신용 프리미엄. 장기 투자등급 벤치마크
 BAA,01_금리채권,Baa 회사채 수익률,Moody's Baa Corp Bond Yield,M,%,Moody's,level,2026-11-01,51,6.51,-0.08,0.19,0.65,투자등급 하한 조달비용. AAA 대비 스프레드=신용 리스크 프리미엄
 BAA10Y,01_금리채권,Baa-10Y 신용 스프레드,Baa-10Y Treasury Spread,D,%,Moody's/Fed,level,2026-12-18,4,1.57,-0.02,0.01,-0.2,기업 디폴트 프리미엄. 2%=정상. 3%↑ 경계. GFC 피크 6%
-VIXCLS,02_리스크신용,VIX 공포지수,CBOE VIX,D,Index,CBOE,level,2026-12-18,4,17.39,-2.99,-18.5,3.19,시장 공포 지수. 15↓ 과도 낙관. 20↑ 불안. 30↑ 위기. 40↑ 패닉
-BAMLH0A0HYM2,02_리스크신용,하이일드 스프레드(OAS),ICE BofA US HY OAS,D,%,ICE/BofA,level,2026-12-18,4,3.65,-0.06,-0.11,0.84,하이일드 스프레드(OAS). 확대=신용 스트레스. 축소=리스크온. 급등은 디폴트 우려
+VIXCLS,02_리스크신용,VIX 공포지수,CBOE VIX,D,Index,CBOE,level,2026-12-21,1,17.0,-0.39,-9.62,2.67,시장 공포 지수. 15↓ 과도 낙관. 20↑ 불안. 30↑ 위기. 40↑ 패닉
+BAMLH0A0HYM2,02_리스크신용,하이일드 스프레드(OAS),ICE BofA US HY OAS,D,%,ICE/BofA,level,2026-12-21,1,3.57,-0.08,-0.06,0.78,하이일드 스프레드(OAS). 확대=신용 스트레스. 축소=리스크온. 급등은 디폴트 우려
 TOTBKCR,02_리스크신용,상업은행 총 대출,Bank Credit All Commercial Banks,W,Bil.USD,Fed,yoy_pct,2026-12-09,13,20259.868,0.24,0.52,7.04,은행 총 대출. YoY 증가=경기 확장. YoY 감소=신용 긴축→경기 위축 선행
 NFCI,03_금융스트레스,시카고 금융여건지수,Chicago Fed NFCI,W,Index,Chicago Fed,level,2026-12-11,11,-0.433,-0.004,0.0,0.084,시카고 금융여건. 0=평균. -=완화. +=긴축. +1.0↑ 시스템 위기 수준
 STLFSI4,03_금융스트레스,STL 금융스트레스,STL Fed FSI,W,Index,STL Fed,level,2026-12-11,11,-0.2243,0.2272,0.6415,0.1285,STL 금융스트레스. 0=평균. +1σ↑ 스트레스. 3개 Fed 지수 교차확인
@@ -43,7 +43,7 @@ RSAFS,06_GDP생산,소매판매,Retail Sales,M,Mil.USD,Census,mom_pct,2026-11-01
 DGORDER,06_GDP생산,내구재 주문,Durable Goods Orders,M,Mil.USD,Census,mom_pct,2026-10-01,82,346848.0,0.24,2.41,12.77,내구재 주문 MoM. 기업 설비투자 선행. 운송 제외 시 기조 파악 용이
 CMRMTSPL,06_GDP생산,실질 제조업/무역 판매,Real Mfg & Trade Sales,M,Mil.USD,Census,yoy_pct,2026-09-01,112,1599738.0,-0.27,0.63,3.26,실질 제조업/무역 판매 YoY. NBER 침체 판정 4대 지표 중 하나
 UMCSENT,07_소비심리통화,미시간 소비자심리,U.Michigan Sentiment,M,Index,U.Michigan,level,2026-11-01,51,51.5,3.5,-0.2,0.5,미시간 소비자심리. 80↑ 양호. 60↓ 위축. 50↓ 심각 비관. 소비 선행
-M2SL,07_소비심리통화,M2 통화량,M2 Money Stock,M,Bil.USD,Fed,yoy_pct,2026-10-01,82,23532.8,0.51,1.53,5.89,M2 통화량 YoY. 음수→디플레 우려. 10%↑ 과잉 유동성. 인플레 선행 12~18M
+M2SL,07_소비심리통화,M2 통화량,M2 Money Stock,M,Bil.USD,Fed,yoy_pct,2026-11-01,51,23623.4,0.39,1.38,6.16,M2 통화량 YoY. 음수→디플레 우려. 10%↑ 과잉 유동성. 인플레 선행 12~18M
 CSUSHPINSA,08_주택시장,케이스-쉴러 전국 주택가격,Case-Shiller Home Price,M,Index(2000=100),S&P,yoy_pct,2026-09-01,112,335.754,-0.3,-0.35,2.09,케이스-쉴러 전국 주택가격 YoY. 20%↑ 과열. 0%↓ 조정. 자산효과→소비 연동
 HOUST,08_주택시장,신규주택 착공,Housing Starts,M,Thousands,Census,level,2026-11-01,51,1191.0,-91.0,-89.0,-128.0,"신규주택 착공. 1,500K↑ 활황. 1,000K↓ 부진. 모기지 금리 6~12M 후행"
 PERMIT,08_주택시장,건축허가,Building Permits,M,Thousands,Census,level,2026-11-01,51,1191.0,-106.0,-212.0,-223.0,건축허가. 착공 선행 1~2M. 경기전환점 포착. 허가↓+착공↑=재고 소진
@@ -63,11 +63,11 @@ DEXCHUS,10_환율달러,USD/CNY 환율,USD/CNY,D,CNY/USD,Fed,level,2026-12-18,4,
 WALCL,11_Fed유동성,Fed 총자산,Fed Total Assets,W,Mil.USD,Fed,level,2026-12-16,6,6749679.0,6572.0,8227.0,192818.0,"Fed 총자산. QE 확대/QT 축소의 결과값. 감소=유동성 흡수(긴축), 증가=유동성 공급"
 TREAST,11_Fed유동성,Fed 국채 보유,Fed Treasury Holdings,W,Mil.USD,Fed,level,2026-12-16,6,4606635.0,4349.0,19503.0,402456.0,WALCL 세부(국채). TREAST+WSHOMCB≠WALCL(기타자산 포함). QT 국채 축소 속도
 WSHOMCB,11_Fed유동성,Fed MBS 보유,Fed MBS Holdings,W,Mil.USD,Fed,level,2026-12-16,6,1869402.0,-188.0,-14063.0,-184074.0,WALCL 세부(MBS). MBST 폐기→WSHOMCB 사용. TREAST+WSHOMCB≠WALCL
-RRPONTSYD,11_Fed유동성,역레포 잔액(ON RRP),Overnight Reverse Repo,D,Bil.USD,NY Fed,level,2026-12-21,1,0.296,-0.172,-0.105,-1.258,역레포(ON RRP). 과잉 유동성 흡수. 0 근접=유동성 고갈. QT 종료 시그널
+RRPONTSYD,11_Fed유동성,역레포 잔액(ON RRP),Overnight Reverse Repo,D,Bil.USD,NY Fed,level,2026-12-22,0,0.262,-0.034,-0.088,-10.099,역레포(ON RRP). 과잉 유동성 흡수. 0 근접=유동성 고갈. QT 종료 시그널
 WTREGEN,11_Fed유동성,재무부 일반계좌(TGA),Treasury General Account,W,Mil.USD,Fed,level,2026-12-16,6,849676.0,-17843.0,-66937.0,16583.0,재무부 일반계좌(TGA). TGA↑=유동성 흡수(국채 발행). TGA↓=유동성 공급
-TOTRESNS,11_Fed유동성,은행 지급준비금,Total Reserves,M,Bil.USD,Fed,level,2026-10-01,82,2974.0,7.2,-77.5,29.1,은행 지급준비금. $3T↓ 유동성 긴장 시작. 은행간 금리 변동성 확대
-BOGMBASE,11_Fed유동성,본원통화,Monetary Base,M,Bil.USD,Fed,yoy_pct,2026-10-01,82,5460.2,0.19,-1.15,1.84,본원통화 YoY. 통화 공급 기초. YoY 음수=긴축 기조. 인플레 장기 추세
-NASDAQQGLDI,12_원자재,"금 가격(NASDAQ 지수, USD/oz 아님)",Gold Price Index (NASDAQ Gold FLOWS103),D,Index (not USD/oz),Nasdaq,level,2026-12-18,4,2215.29,-26.51,5.35,-904.1,⚠ LBMA Fix(GOLDAMGBD228NLBM) API 오류로 대체. 지수단위(Index)이며 달러 현물가 아님. 절대값 비교 불가 — 추세·방향성만 참고
+TOTRESNS,11_Fed유동성,은행 지급준비금,Total Reserves,M,Bil.USD,Fed,level,2026-11-01,51,2957.8,-16.2,21.8,78.4,은행 지급준비금. $3T↓ 유동성 긴장 시작. 은행간 금리 변동성 확대
+BOGMBASE,11_Fed유동성,본원통화,Monetary Base,M,Bil.USD,Fed,yoy_pct,2026-11-01,51,5457.3,-0.05,0.84,2.93,본원통화 YoY. 통화 공급 기초. YoY 음수=긴축 기조. 인플레 장기 추세
+NASDAQQGLDI,12_원자재,"금 가격(NASDAQ 지수, USD/oz 아님)",Gold Price Index (NASDAQ Gold FLOWS103),D,Index (not USD/oz),Nasdaq,level,2026-12-21,1,2201.94,-13.35,71.5,-917.69,⚠ LBMA Fix(GOLDAMGBD228NLBM) API 오류로 대체. 지수단위(Index)이며 달러 현물가 아님. 절대값 비교 불가 — 추세·방향성만 참고
 DCOILWTICO,12_원자재,WTI 원유,WTI Crude Oil,D,USD/Barrel,EIA,level,2026-12-15,7,77.73,-1.46,-11.51,20.12,WTI 원유. $60↓ 수요위축 우려. $80↑ 인플레 압력. $100↑ 스태그 리스크
 DHHNGSP,12_원자재,천연가스 현물,Henry Hub Natural Gas,D,$/MMBTU,EIA,level,2026-12-15,7,3.29,0.13,0.09,-1.33,천연가스. 에너지 보조. 계절성 강함. $4↑ 유틸리티 비용 전가→CPI 영향
 PCOPPUSDM,12_원자재,구리 가격,Copper Price,M,USD/MT,IMF,level,2026-11-01,51,13108.5580952381,-1399.4155,-1222.7067,2296.5301,구리(Dr.Copper). 글로벌 경기 선행. 중국 수요 프록시. YoY↑=확장 기대
@@ -78,7 +78,7 @@ PNICKUSDM,12_원자재,니켈,Nickel Price,M,USD/MT,IMF,level,2026-11-01,51,1564
 PWHEAMTUSDM,12_원자재,밀,Wheat Price,M,USD/MT,IMF,level,2026-11-01,51,196.3506125456,-21.1405,-41.5048,27.1473,밀. 식량 안보 핵심. 흑해 지정학 민감. CPI 식품 구성요소
 PMAIZMTUSDM,12_원자재,옥수수,Corn Price,M,USD/MT,IMF,level,2026-11-01,51,210.2918779762,-6.6315,-11.0116,8.634,옥수수. 식량/사료/바이오연료. 에탄올 수요=유가 연동. 기후 민감
 PALLFNFINDEXM,12_원자재,전체 원자재 가격지수,All Commodity Index,M,Index(2016=100),IMF,yoy_pct,2026-11-01,51,208.509068928,-6.87,1.45,23.64,원자재 종합지수 YoY. 전체 원자재 동향. 30%↑ 인플레 경고. 음수=디플레 압력
-SP500,13_주가지수,S&P 500,S&P 500 Index,D,Index,S&P,level,2026-12-18,4,7301.33,104.73,125.5,579.9,미국 대표 주가. 200일선 하회→기술적 약세. 고점 대비 -10%=조정. -20%=약세장
+SP500,13_주가지수,S&P 500,S&P 500 Index,D,Index,S&P,level,2026-12-21,1,7349.16,47.83,438.77,574.4,미국 대표 주가. 200일선 하회→기술적 약세. 고점 대비 -10%=조정. -20%=약세장
 COPPER_GOLD_RATIO,15_파생지표,구리/금 비율,Copper/Gold Ratio,M,Ratio,Calculated,calculated,2026-11-01,51,5.6215,-0.1848,0.2763,2.0774,"⚠ 구리(USD/MT)÷금NASDAQ지수(Index). 금이 지수단위이므로 비율 절대값 무의미 — 방향성(상승=경기낙관·위험선호, 하락=위험회피)만 유효. 장기금리 방향성과 높은 상관"
 KOR_US_10Y_SPREAD,15_파생지표,한미 10년물 금리차(한-미),KOR-US 10Y Yield Spread,M,%p,Calculated,calculated,2026-11-01,51,-1.0648,-0.1438,-0.6665,-0.2189,"한국 10Y(IRLTLT01KRM156N) - 미국 10Y(DGS10, 일간→월평균). 스프레드 축소/역전은 환율 압력 점검"
 KOR_US_POLICY_SPREAD,15_파생지표,한미 기준금리 스프레드(한-미),KOR-US Policy Rate Spread,M,%p,Calculated,calculated,2026-11-01,51,-0.7863,0.0647,0.0347,0.578,"한국 콜금리(IRSTCI01KRM156N) - 미국 FFR(DFF, 일간→월평균). SIG17 한국 크로스 신호 입력"
