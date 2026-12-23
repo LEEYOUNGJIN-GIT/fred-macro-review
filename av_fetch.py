@@ -441,9 +441,24 @@ def fetch_all() -> dict[str, Obs]:
     out["AV_BTCUSD"] = fetch_crypto("BTC")
     out["AV_ETHUSD"] = fetch_crypto("ETH")
 
-    if _call_counter != EXPECTED_API_CALLS:
-        raise RuntimeError(
-            f"API call count {_call_counter} != expected {EXPECTED_API_CALLS}"
+    # Rate-limit responses (e.g. "Thank you for using Alpha Vantage...") are retried inside
+    # _get_av, so a retry pushes _call_counter above EXPECTED_API_CALLS (12) even though every
+    # series was fetched. Validate the actual result (all expected series present and non-empty)
+    # instead of the raw attempt count, and only report the extra calls as info.
+    missing = [sid for sid in REG if not out.get(sid)]
+    if missing:
+        raise RuntimeError(f"missing or empty series: {', '.join(missing)}")
+
+    if _call_counter > EXPECTED_API_CALLS:
+        retries = _call_counter - EXPECTED_API_CALLS
+        print(
+            f"  [info] API calls {_call_counter} > expected {EXPECTED_API_CALLS} "
+            f"(+{retries} retry(ies)) — all {len(REG)} series fetched, OK"
+        )
+    elif _call_counter < EXPECTED_API_CALLS:
+        print(
+            f"  [warn] API calls {_call_counter} < expected {EXPECTED_API_CALLS} "
+            f"but all {len(REG)} series fetched, OK"
         )
     return out
 
