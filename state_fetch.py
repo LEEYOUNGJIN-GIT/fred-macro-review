@@ -124,6 +124,7 @@ def fetch_yahoo(ticker: str) -> tuple[list[tuple[str, float]], dict]:
     return out, {"tz": tz, "intraday": intraday}
 
 
+FALLBACK_SRC = "FRED(저장소 사본)"   # 원격 조회 실패로 저장소 사본(data/macro/obs/<sid>.csv)을 쓴 값
 _FRED_BREAKER = 3        # 원격이 연속 이만큼 실패하면 접근 차단 환경으로 보고 남은 시리즈는 사본을 쓴다
 _fred_fails_in_row = 0   # 연속 실패 수 (성공하면 0으로 돌아간다)
 _fred_diag: dict[str, str] = {}   # 원격 실패 사유 (파일 머리·로그에 적는다)
@@ -249,7 +250,7 @@ def fetch_fred(sid: str) -> tuple[list[tuple[str, float]], str]:
         prev = _fred_diag.get(sid, "")
         _fred_diag[sid] = (prev + " / " if prev else "") + "저장소 사본 없음"
         return [], "N/A"
-    return _rows_from_table(p.read_text(encoding="utf-8")), "FRED(저장소 사본)"
+    return _rows_from_table(p.read_text(encoding="utf-8")), FALLBACK_SRC
 
 
 def refresh_obs_copies(series: list[tuple[str, str]]) -> int:
@@ -385,8 +386,24 @@ def build(out_dir: Path) -> int:
         f[sid], fsrc[sid] = fetch_fred(sid)
         if not f[sid]:
             failed.append(f"FRED {sid}")
-    if _fred_diag:
-        print("출처 메모: FRED 직접 조회 실패 — " + " | ".join(f"{k}: {v}" for k, v in _fred_diag.items()))
+    diag = dict(_fred_diag)
+    fred_fallback = [sid for sid, _ in FRED if fsrc.get(sid) == FALLBACK_SRC]
+    breaker = "__breaker__" in diag
+    warnings: list[str] = []
+    if diag or fred_fallback:
+        # 사본 폴백은 exit 0(값은 나옴)이지만 조용히 넘기지 않는다 — 로그 warning · 메타 · 파일 머리에 남긴다
+        parts = []
+        if fred_fallback:
+            parts.append(f"사본 폴백 {len(fred_fallback)}/{len(FRED)}개: {', '.join(fred_fallback)}")
+        if breaker:
+            parts.append(f"브레이커(__breaker__): {diag['__breaker__']}")
+        reasons = [f"{k}: {v}" for k, v in diag.items() if k != "__breaker__"]
+        if reasons:
+            parts.append("원격 실패 사유: " + " | ".join(reasons))
+        msg = "FRED 직접 조회 실패 — " + " / ".join(parts)
+        warnings.append(msg)
+        print(f"::warning::{msg}")
+        print("출처 메모: FRED 직접 조회 실패 — " + " | ".join(f"{k}: {v}" for k, v in diag.items()))
     crypto = fetch_crypto()
 
     if all(c not in y for c in CORE):
@@ -471,24 +488,39 @@ def build(out_dir: Path) -> int:
         st["usdt_premium"] = pct(crypto["KRW-USDT"], fx[-1][1])
 
     payload = {"generated_kst": now.strftime("%Y-%m-%d %H:%M"), "failed": failed,
-               "fred_diag": dict(_fred_diag),
+               "warnings": warnings,
+               "fred_diag": diag,
+               "fred_fallback": fred_fallback,
+               "fred_fallback_breaker": breaker,
                "prices": rows, "fred": frows, "state": st, "crypto": crypto}
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "state_latest.json").write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
     (out_dir / "state_latest.md").write_text(render_md(payload), encoding="utf-8")
-    print(f"state_latest 작성: 실패 {len(failed)}건 {failed}")
+    print(f"state_latest 작성: 실패 {len(failed)}건 {failed}" + (
+        f" / FRED 사본 폴백 {len(fred_fallback)}건 {fred_fallback}" if fred_fallback else ""))
     return 0
 
 
 def render_md(p: dict) -> str:
     st = p["state"]
+    diag = p.get("fred_diag") or {}
+    fallback = p.get("fred_fallback") or []
+    breaker = p.get("fred_fallback_breaker")
+    meta_lines: list[str] = []
+    if fallback or breaker or diag:
+        detail = (f"사본 폴백 {len(fallback)}개({', '.join(fallback)})" if fallback else "사본 폴백 없음")
+        if breaker:
+            detail += " · 브레이커(__breaker__) 발동 — 남은 시리즈는 원격 시도 없이 사본"
+        meta_lines.append(f"⚠ FRED 직접 조회 실패 — {detail}")
+    if diag:
+        meta_lines.append("출처 메모: FRED 직접 조회 실패 — " + " | ".join(f"{k}: {v}" for k, v in diag.items()))
+    if meta_lines:
+        meta_lines.append("")
     L = ["# 국면 상태 (state layer)\n",
          f"생성: {p['generated_kst']} KST | 시세 Yahoo·Binance·업비트(B), 금리·스프레드 FRED·미 재무부(A)",
          "값 옆 (장중)은 정규장이 진행 중인 미확정 값이다. 원화 기준 변화는 같은 날짜의 KRW=X 일간 변화로 근사한다.",
-         f"실패: {', '.join(p['failed']) if p['failed'] else '없음'}\n"] + (
-        ["출처 메모: FRED 직접 조회 실패 — " + " | ".join(f"{k}: {v}" for k, v in p["fred_diag"].items()) + "\n"]
-        if p.get("fred_diag") else []
-    ) + [
+         f"실패: {', '.join(p['failed']) if p['failed'] else '없음'}",
+         *meta_lines] + [ ""] + [
          "## 국면 6개\n",
          "| 국면 | 지표 | 값 |", "| --- | --- | --- |",
          f"| 1. 주식-채권 상관 | S&P500·IEF 일간수익률 63거래일 상관 | {fmt(st.get('corr63'))} ({st.get('corr63_date') or '-'}) |",

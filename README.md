@@ -130,6 +130,31 @@ fred-macro-review/
 
 ---
 
+## 🧭 State Layer (국면 상태) — 사본 폴백 표시 기준·데이터 구조
+
+`state_fetch.py` → `data/state_latest.json` · `data/state_latest.md` (State Daily 워크플로: KST 06:17·08:43).
+국면 6개 지표와 시세표, 금리·스프레드 표를 만들며 표준 라이브러리만 씁니다.
+
+**FRED 사본 폴백 표시 기준**
+
+| 상황 | 값 출처 | 표시 |
+| --- | --- | --- |
+| FRED API(키 있을 때) → Treasury.gov 국채곡선 → fredgraph.csv 중 하나 성공 | 원격 | 금리 표 `출처` 열에 `FRED API` · `Treasury.gov(국채 곡선)` · `FRED CSV` |
+| 위 원격 경로가 모두 실패 → `data/macro/obs/<sid>.csv` 사용 | 저장소 사본 | 금리 표 `출처` 열 `FRED(저장소 사본)`, 머리 `⚠ FRED 직접 조회 실패 — 사본 폴백 N개(...)`, 로그 `::warning::` |
+| 연속 3개 시리즈 원격 실패 | 이후 시리즈는 사본 | `fred_diag`의 `__breaker__`, JSON `fred_fallback_breaker: true`, 머리 `브레이커(__breaker__) 발동` |
+| 사본도 없음 | 없음 | `N/A` 행 + `failed` 목록, `fred_diag`에 `저장소 사본 없음` |
+
+- 사본 폴백은 exit 0(값은 나옴)으로 끝나지만 조용히 넘기지 않습니다. 폴백이 1건이라도 있으면 `::warning::`을 출력하고 `state_latest.json`의 `fred_fallback`(사본을 쓴 시리즈 ID 목록)·`fred_fallback_breaker`·`warnings`·`fred_diag`(원격 실패 사유)에 기록합니다.
+- `failed`는 값 자체를 받지 못한 항목(`N/A`)만 담습니다. 사본 폴백은 실패가 아니라 대체값 사용이라 `fred_fallback`으로 따로 셉니다.
+
+**데이터 구조 — `data/series/` 없음, `*_history/` 스냅샷만 있음**
+
+- 장기 시리즈 이력 레이어 `data/series/`는 아직 없습니다(시리즈 이력 PR #3 미머지).
+- 현재 이력은 `data/fred_history/` · `data/market_history/` · `data/global_history/` · `data/av_history/`에 실행일별 스냅샷 파일만 쌓이는 write-only 구조입니다(최신 값은 각 `*_latest.csv`·`*_latest.md`).
+- 시리즈 이력이 필요하면 `fred_history/`의 스냅샷을 직접 이어 붙이거나 PR #3을 머지해 `data/series/`로 전환해야 합니다.
+
+---
+
 ## Market 보조 레이어 (v1)
 
 **공식 거시 = FRED** / **보조 = Yahoo Finance** (merge 없음)
