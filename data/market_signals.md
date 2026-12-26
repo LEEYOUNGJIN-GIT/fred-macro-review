@@ -4,15 +4,15 @@
 > - 공식 매크로 신호 18개·2x2 레짐: FRED 레이어만 사용
 > - Ratio 신호: 무차원, 전기/YoY 방향만 해석 (절대값 기준 없음)
 > - market_fetch 실패 시 본 파일 갱신 없음
-> Data as-of: 2026-12-25 (oldest: 2026-12-23 ^KS11)
+> Data as-of: 2026-12-24 (oldest: 2026-12-24 ^KS11)
 > Freshness: OK (oldest 2d ≤ 5d)
-> Generated: 2026-12-25 00:59:57 UTC
+> Generated: 2026-12-26 00:47:25 UTC
 
 ## 신호 요약
 
 | # | 신호 | 상태 | 값 | 핵심 요약 |
 |---|------|------|-----|----------|
-| 1 | 한국 주식 | 🟡 둔화 | 3.1500 | KOSPI YoY=+27.07%, KOSDAQ YoY=-20.77%, KOSPI 4W=+11.20% |
+| 1 | 한국 주식 | 🟡 둔화 | 2.2700 | KOSPI YoY=+25.90%, KOSDAQ YoY=-21.35%, KOSPI 4W=+11.36% |
 | 2 | Breadth | 🔵 중립 | 0.2943 | RSP/SPY=0.2943 (Ratio, 무차원), 4W Δ=-0.0066, 4W 하락=대형주 쏠림 |
 | 3 | Risk-on/off | 🟢 risk-on | 1.7873 | SPHB/SPLV=1.7873 (Ratio, 무차원), 4W Δ=+0.2341 |
 | 4 | VIX Term | 🟢 contango | 0.8381 | VIX3M=18.71, VIX/VIX3M=0.8381 (FRED VIXCLS/^VIX3M), VIX3M 4W Δ=-7.58 |
@@ -22,8 +22,8 @@
 ## 신호 상세
 
 ### 🟡 한국 주식 — 둔화
-- **값**: 3.15
-- **상세**: KOSPI YoY=+27.07%, KOSDAQ YoY=-20.77%, KOSPI 4W=+11.20%
+- **값**: 2.27
+- **상세**: KOSPI YoY=+25.90%, KOSDAQ YoY=-21.35%, KOSPI 4W=+11.36%
 - **시리즈**: ^KS11, ^KQ11
 
 ### 🔵 Breadth — 중립
