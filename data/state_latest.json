@@ -1,5 +1,5 @@
 {
- "generated_kst": "2026-12-26 10:07",
+ "generated_kst": "2026-12-26 12:21",
  "failed": [],
  "warnings": [
   "FRED 직접 조회 실패 — 사본 폴백 4/8개: T10YIE, BAMLH0A0HYM2, BAA10Y, VIXCLS / 브레이커(__breaker__): 원격 3회 연속 실패 — 남은 시리즈는 사본 / 원격 실패 사유: T10YIE: CSV: The read operation timed out | BAMLH0A0HYM2: CSV: The read operation timed out | BAA10Y: CSV: The read operation timed out"
@@ -463,9 +463,9 @@
   "btc_tail_thr": 7.275411279538635,
   "btc_prev_chg": 1.41056396955761,
   "btc_prev_close": 49907.12,
-  "btc_last": 49804.99,
+  "btc_last": 49494.0,
   "btc_prev_date": "2026-12-25",
   "KRW-USDT": 1350.0,
-  "KRW-BTC": 67216000.0
+  "KRW-BTC": 66799000.0
  }
 }
