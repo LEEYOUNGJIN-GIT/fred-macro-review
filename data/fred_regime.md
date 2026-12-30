@@ -1,5 +1,5 @@
 # 🏛️ FRED Macro Regime Report
-> Generated: 2026-12-30 01:52:25 UTC
+> Generated: 2026-12-30 21:22:35 UTC
 
 ## 📊 현재 레짐
 
@@ -43,7 +43,7 @@
 | 소비자심리 | UMCSENT | +51.50 | -1.50 |
 | 제조업 신규주문 MoM% | AMTMNO | +1.01 | +0.50 |
 | 설비가동률 | TCU | +76.69 | 0.00 |
-| S&P 500 YoY% | SP500 | +7.02 | 0.00 |
+| S&P 500 YoY% | SP500 | +6.69 | 0.00 |
 | 실질소비지출 YoY% | PCEC96 | +2.54 | +0.25 |
 
 ## 📈 인플레 점수 상세
@@ -61,7 +61,7 @@
 | 5Y5Y 선도 인플레 | T5YIFR | +2.20 | 0.00 |
 | 임금 YoY% | CES0500000003 | +2.97 | 0.00 |
 | 원자재 YoY% | PALLFNFINDEXM | +23.64 | +0.50 |
-| WTI 유가($/bbl) | DCOILWTICO | +86.64 | +0.25 |
+| WTI 유가($/bbl) | DCOILWTICO | +80.90 | +0.25 |
 | 주택가격 YoY% | CSUSHPINSA | +1.92 | 0.00 |
 | 30Y 모기지(%) | MORTGAGE30US | +7.21 | -0.25 |
 
