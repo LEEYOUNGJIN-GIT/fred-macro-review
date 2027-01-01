@@ -1,5 +1,5 @@
 # 🏛️ FRED Macro Regime Report
-> Generated: 2026-12-31 21:24:54 UTC
+> Generated: 2027-01-01 01:54:31 UTC
 
 ## 📊 현재 레짐
 
@@ -58,7 +58,7 @@
 | CPI YoY% | CPIAUCSL | +3.73 | +0.50 |
 | PPI YoY% | PPIFIS | +5.74 | +0.50 |
 | 인플레기대(미시간) | MICH | +3.70 | +0.50 |
-| 5Y5Y 선도 인플레 | T5YIFR | +2.17 | 0.00 |
+| 5Y5Y 선도 인플레 | T5YIFR | +2.18 | 0.00 |
 | 임금 YoY% | CES0500000003 | +2.97 | 0.00 |
 | 원자재 YoY% | PALLFNFINDEXM | +23.64 | +0.50 |
 | WTI 유가($/bbl) | DCOILWTICO | +80.90 | +0.25 |
