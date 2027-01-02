@@ -1,5 +1,5 @@
 {
- "generated_kst": "2027-01-02 10:57",
+ "generated_kst": "2027-01-02 12:41",
  "failed": [],
  "warnings": [
   "FRED 직접 조회 실패 — 사본 폴백 4/8개: T10YIE, BAMLH0A0HYM2, BAA10Y, VIXCLS / 브레이커(__breaker__): 원격 3회 연속 실패 — 남은 시리즈는 사본 / 원격 실패 사유: T10YIE: CSV: The read operation timed out | BAMLH0A0HYM2: CSV: The read operation timed out | BAA10Y: CSV: The read operation timed out"
@@ -291,14 +291,14 @@
   {
    "ticker": "KRW=X",
    "name": "원/달러",
-   "value": 1333.6099853515625,
-   "date": "2026-12-31",
-   "prev_date": "2026-12-30",
-   "chg_1d": 0.2299753042835473,
+   "value": 1326.800048828125,
+   "date": "2027-01-02",
+   "prev_date": "2026-12-31",
+   "chg_1d": -0.5106392872157639,
    "chg_unit": "%",
    "chg_1d_krw": null,
-   "ret_20d": 0.4617775765362486,
-   "ret_63d": -1.9829618876017197,
+   "ret_20d": 0.0920421863550791,
+   "ret_63d": -1.173877448889149,
    "tail_1pct": false,
    "tail_thr": 1.710545734399871,
    "intraday": false
@@ -449,23 +449,23 @@
   "kospi_vs_200dma": -20.065842058553905,
   "ixic_dd_252": -11.25595247699187,
   "ixic_vs_200dma": -3.4549427096932317,
-  "krw_1w": -0.20354035250060853,
-  "krw_1m": 0.7273527564520377,
-  "krw_3m": -1.9829618876017197,
+  "krw_1w": -0.7071993393358289,
+  "krw_1m": -0.051219728404861,
+  "krw_3m": -1.173877448889149,
   "dxy_1m": 2.59740373280799,
   "dxy_3m": 5.230170467278383,
   "hyg_1m": -0.8656821238297585,
   "hyg_3m": -1.716514523579049,
-  "usdt_premium": 1.9038560694147888
+  "usdt_premium": 2.2761493865295357
  },
  "crypto": {
   "btc_tail_1pct": false,
   "btc_tail_thr": 7.275411279538635,
   "btc_prev_chg": -4.053909294604708,
   "btc_prev_close": 47381.01,
-  "btc_last": 47205.82,
+  "btc_last": 47337.02,
   "btc_prev_date": "2027-01-01",
-  "KRW-USDT": 1359.0,
-  "KRW-BTC": 64157000.0
+  "KRW-USDT": 1357.0,
+  "KRW-BTC": 64235000.0
  }
 }
