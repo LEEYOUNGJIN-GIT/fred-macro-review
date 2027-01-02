@@ -4,20 +4,20 @@
 > - 공식 매크로 신호 18개·2x2 레짐: FRED 레이어만 사용
 > - Ratio 신호: 무차원, 전기/YoY 방향만 해석 (절대값 기준 없음)
 > - market_fetch 실패 시 본 파일 갱신 없음
-> Data as-of: 2027-01-01 (oldest: 2026-12-30 ^KS11)
-> Freshness: OK (oldest 2d ≤ 5d)
-> Generated: 2027-01-01 01:45:43 UTC
+> Data as-of: 2026-12-31 (oldest: 2026-12-30 ^KS11)
+> Freshness: OK (oldest 3d ≤ 5d)
+> Generated: 2027-01-02 01:47:05 UTC
 
 ## 신호 요약
 
 | # | 신호 | 상태 | 값 | 핵심 요약 |
 |---|------|------|-----|----------|
 | 1 | 한국 주식 | 🔵 중립 | 6.5800 | KOSPI YoY=+27.64%, KOSDAQ YoY=-14.48%, KOSPI 4W=-2.02% |
-| 2 | Breadth | 🔵 중립 | 0.2952 | RSP/SPY=0.2952 (Ratio, 무차원), 4W Δ=-0.0004 |
-| 3 | Risk-on/off | 🟢 risk-on | 1.7716 | SPHB/SPLV=1.7716 (Ratio, 무차원), 4W Δ=+0.0239 |
+| 2 | Breadth | 🔵 중립 | 0.2949 | RSP/SPY=0.2949 (Ratio, 무차원), 4W Δ=-0.0022 |
+| 3 | Risk-on/off | 🟢 risk-on | 1.7617 | SPHB/SPLV=1.7617 (Ratio, 무차원), 4W Δ=+0.0415 |
 | 4 | VIX Term | 🟢 contango | 0.8495 | VIX3M=19.80, VIX/VIX3M=0.8495 (FRED VIXCLS/^VIX3M), VIX3M 4W Δ=-0.45 |
-| 5 | 섹터 로테이션 | 🟡 둔화 | -0.0200 | XLK 4W=-0.02%, XLE 4W=-0.00%, XLK-XLE=-0.02%p, XLP 4W=-1.69% |
-| 6 | 신용 방향 | 🔵 중립 | 0.7410 | HYG/LQD=0.7410 (Ratio, OAS 아님), 4W Δ=+0.0005 |
+| 5 | 섹터 로테이션 | 🔵 중립 | 0.2500 | XLK 4W=-0.51%, XLE 4W=-0.76%, XLK-XLE=+0.25%p, XLP 4W=-3.17% |
+| 6 | 신용 방향 | 🔵 중립 | 0.7441 | HYG/LQD=0.7441 (Ratio, OAS 아님), 4W Δ=+0.0032 |
 
 ## 신호 상세
 
@@ -27,13 +27,13 @@
 - **시리즈**: ^KS11, ^KQ11
 
 ### 🔵 Breadth — 중립
-- **값**: 0.295199
-- **상세**: RSP/SPY=0.2952 (Ratio, 무차원), 4W Δ=-0.0004
+- **값**: 0.294881
+- **상세**: RSP/SPY=0.2949 (Ratio, 무차원), 4W Δ=-0.0022
 - **시리즈**: MARKET_BREADTH, RSP, SPY
 
 ### 🟢 Risk-on/off — risk-on
-- **값**: 1.771606
-- **상세**: SPHB/SPLV=1.7716 (Ratio, 무차원), 4W Δ=+0.0239
+- **값**: 1.761701
+- **상세**: SPHB/SPLV=1.7617 (Ratio, 무차원), 4W Δ=+0.0415
 - **시리즈**: MARKET_RISK_ON, SPHB, SPLV
 
 ### 🟢 VIX Term — contango
@@ -41,14 +41,14 @@
 - **상세**: VIX3M=19.80, VIX/VIX3M=0.8495 (FRED VIXCLS/^VIX3M), VIX3M 4W Δ=-0.45
 - **시리즈**: ^VIX3M, VIXCLS
 
-### 🟡 섹터 로테이션 — 둔화
-- **값**: -0.02
-- **상세**: XLK 4W=-0.02%, XLE 4W=-0.00%, XLK-XLE=-0.02%p, XLP 4W=-1.69%
+### 🔵 섹터 로테이션 — 중립
+- **값**: 0.25
+- **상세**: XLK 4W=-0.51%, XLE 4W=-0.76%, XLK-XLE=+0.25%p, XLP 4W=-3.17%
 - **시리즈**: XLK, XLE, XLP
 
 ### 🔵 신용 방향 — 중립
-- **값**: 0.741015
-- **상세**: HYG/LQD=0.7410 (Ratio, OAS 아님), 4W Δ=+0.0005
+- **값**: 0.744117
+- **상세**: HYG/LQD=0.7441 (Ratio, OAS 아님), 4W Δ=+0.0032
 - **시리즈**: HYG_LQD_RATIO, HYG, LQD
 
 ---
