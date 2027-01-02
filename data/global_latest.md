@@ -6,8 +6,8 @@
 > - FRED·Market 레이어와 merge 없음. 충돌 시 **항상 FRED 우선**
 > - 한국 CLI는 FRED `KORLOLITOAASTSAM`과 중복 가능 — 교차 확인용
 
-Generated at: 2027-01-01 21:44:58 UTC
-Data range: 2024-01-02 ~ 2027-01-01
+Generated at: 2027-01-02 02:00:05 UTC
+Data range: 2024-01-03 ~ 2027-01-02
 Series count: 12
 
 ### Included Series
@@ -29,7 +29,7 @@ Series count: 12
 
 ## 🌍 글로벌 거시 보조 팩트 테이블
 
-**기준일**: 2027-01-01
+**기준일**: 2027-01-02
 
 
 ### 성장
